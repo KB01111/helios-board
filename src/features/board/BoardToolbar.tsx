@@ -1,12 +1,11 @@
 import {
-  Command,
-  Filter,
+  ArrowsClockwise,
+  FunnelSimple,
+  MagnifyingGlass,
   Plus,
-  RefreshCw,
-  Search,
   SlidersHorizontal,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useActiveWorkspace } from '@/hooks/useEvaluatedBoard';
 import { useGitHubIntegration } from '@/hooks/useGitHubIntegration';
@@ -28,6 +27,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 interface BoardToolbarProps {
@@ -64,94 +64,99 @@ export function BoardToolbar({ filteredCount, totalCount }: BoardToolbarProps) {
     (filters.onlyBlocked ? 1 : 0);
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--helios-border)] bg-[var(--helios-canvas)] px-3 py-2.5 md:h-[52px] md:flex-nowrap md:px-4 md:py-0">
-      {/* Left: Workspace & Project Title */}
-      <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <h1 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-[var(--helios-text-primary)]">
-            {activeProject ? activeProject.name : 'All Projects'}
-          </h1>
-          <span className="rounded bg-[var(--helios-column)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--helios-text-muted)]">
-            {filteredCount === totalCount ? totalCount : `${filteredCount}/${totalCount}`}
-          </span>
-          {mode === 'demo' && (
-            <span className="hidden rounded border border-[var(--helios-border)] bg-[var(--helios-accent-muted)] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[var(--helios-accent)] lg:inline-flex">
-              DEMO
-            </span>
-          )}
-        </div>
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2.5 md:h-[56px] md:flex-nowrap md:px-5 md:py-0">
+      {/* Left: Quiet Scope Title + Plain Count */}
+      <div className="flex min-w-0 items-baseline gap-2.5">
+        <h1 className="truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--helios-text-primary)]">
+          {activeProject ? activeProject.name : 'All Projects'}
+        </h1>
+        <span className="font-mono text-[12px] text-[var(--helios-text-muted)]">
+          {filteredCount === totalCount ? totalCount : `${filteredCount}/${totalCount}`}
+        </span>
       </div>
 
-      {/* Right: Search, Filters, Display, Sync, Command Palette, New Idea */}
-      <div className="flex w-full shrink-0 items-center gap-1.5 md:w-auto">
-        {/* Global Search */}
-        <div className="relative min-w-0 flex-1 md:w-40 md:flex-none lg:w-52 xl:w-64">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--helios-text-muted)]"
+      {/* Right: Unified Search/Command Pill, Filter, Display, Optional Live Sync, One Primary CTA */}
+      <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">
+        {/* Search Pill with integrated Ctrl K command trigger */}
+        <div className="relative min-w-0 flex-1 md:w-56 md:flex-none lg:w-64">
+          <MagnifyingGlass
+            className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--helios-text-muted)]"
             aria-hidden="true"
           />
           <Input
             type="search"
             value={filters.search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter work items, PRs..."
+            placeholder="Search items or PRs..."
             aria-label="Filter work items and pull requests"
-            className="h-8 border-[var(--helios-border)] bg-[var(--helios-surface)] pr-7 pl-8 text-[12.5px] placeholder:text-[var(--helios-text-muted)]"
+            className="h-8.5 rounded-full border-[var(--helios-border)] bg-[var(--helios-surface)] pr-14 pl-8.5 text-[13px] shadow-none placeholder:text-[var(--helios-text-muted)] focus-visible:border-[var(--helios-accent-border)] focus-visible:ring-0"
           />
-          {filters.search && (
+          {filters.search ? (
             <button
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]"
             >
               <X className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-full bg-[var(--helios-column)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--helios-text-muted)] transition-colors hover:text-[var(--helios-text-primary)] md:inline-flex"
+            >
+              Ctrl K
             </button>
           )}
         </div>
 
-        {/* Compact Filters Popover */}
+        {/* Filters Popover */}
         <Popover>
           <PopoverTrigger asChild>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               className={cn(
-                'h-8 gap-1.5 border-[var(--helios-border)] bg-[var(--helios-surface)] px-2.5 text-[12.5px] font-normal text-[var(--helios-text-secondary)] hover:bg-[var(--helios-surface-hover)] hover:text-[var(--helios-text-primary)]',
+                'h-8.5 gap-1.5 rounded-full border border-transparent px-3 text-[13px] font-normal text-[var(--helios-text-secondary)] hover:bg-[var(--helios-surface)] hover:text-[var(--helios-text-primary)]',
                 activeFilterCount > 0 &&
-                  'border-[var(--helios-accent)] text-[var(--helios-text-primary)]',
+                  'border-[var(--helios-accent-border)] bg-[var(--helios-accent-muted)] text-[var(--helios-accent-ink)]',
               )}
             >
-              <Filter className="h-3.5 w-3.5" />
+              <FunnelSimple className="h-4 w-4" />
               <span className="hidden sm:inline">Filter</span>
               {activeFilterCount > 0 && (
-                <span className="rounded bg-[var(--helios-accent-muted)] px-1 font-mono text-[10.5px] font-medium text-[var(--helios-accent)]">
+                <span className="font-mono text-[11px] font-semibold">
                   {activeFilterCount}
                 </span>
               )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-72 border-[var(--helios-border-strong)] bg-[var(--helios-elevated)] p-3.5">
+          <PopoverContent
+            align="end"
+            className="w-72 rounded-2xl border-[var(--helios-border-strong)] bg-[var(--helios-elevated)] p-4 shadow-[var(--shadow-popover)]"
+          >
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-[12.5px] font-semibold">Board Filters</span>
+              <span className="text-[13px] font-semibold">Board filters</span>
               {activeFilterCount > 0 && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-[11.5px] text-[var(--helios-accent)] hover:underline"
+                  className="text-[12px] font-medium text-[var(--helios-accent-ink)] hover:underline"
                 >
                   Reset all
                 </button>
               )}
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="filter-project" className="text-[11.5px] text-[var(--helios-text-secondary)]">
+                <Label htmlFor="filter-project" className="text-[12px] text-[var(--helios-text-secondary)]">
                   Project / Repository
                 </Label>
                 <Select value={filters.projectId} onValueChange={setProjectFilter}>
-                  <SelectTrigger id="filter-project" className="h-8 w-full text-[12.5px]">
+                  <SelectTrigger id="filter-project" className="h-9 w-full text-[13px]">
                     <SelectValue placeholder="All projects" />
                   </SelectTrigger>
                   <SelectContent>
@@ -166,14 +171,14 @@ export function BoardToolbar({ filteredCount, totalCount }: BoardToolbarProps) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="filter-priority" className="text-[11.5px] text-[var(--helios-text-secondary)]">
+                <Label htmlFor="filter-priority" className="text-[12px] text-[var(--helios-text-secondary)]">
                   Priority
                 </Label>
                 <Select
                   value={filters.priority}
                   onValueChange={(v) => setPriorityFilter(v as Priority | 'all')}
                 >
-                  <SelectTrigger id="filter-priority" className="h-8 w-full text-[12.5px]">
+                  <SelectTrigger id="filter-priority" className="h-9 w-full text-[13px]">
                     <SelectValue placeholder="Any priority" />
                   </SelectTrigger>
                   <SelectContent>
@@ -190,7 +195,7 @@ export function BoardToolbar({ filteredCount, totalCount }: BoardToolbarProps) {
               <Separator className="bg-[var(--helios-border)]" />
 
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="filter-blocked" className="text-[12px] text-[var(--helios-text-secondary)]">
+                <Label htmlFor="filter-blocked" className="text-[12.5px] text-[var(--helios-text-secondary)]">
                   Only items with blockers
                 </Label>
                 <Switch
@@ -203,34 +208,41 @@ export function BoardToolbar({ filteredCount, totalCount }: BoardToolbarProps) {
           </PopoverContent>
         </Popover>
 
-        {/* Display Controls Popover */}
+        {/* Compact Display Icon Trigger */}
         <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label="Board display options"
-              className="hidden h-8 gap-1.5 border-[var(--helios-border)] bg-[var(--helios-surface)] px-2.5 text-[12.5px] font-normal text-[var(--helios-text-secondary)] hover:bg-[var(--helios-surface-hover)] hover:text-[var(--helios-text-primary)] sm:inline-flex"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">Display</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-64 border-[var(--helios-border-strong)] bg-[var(--helios-elevated)] p-3.5">
-            <div className="mb-3 text-[12.5px] font-semibold">Board Display</div>
-            <div className="space-y-3">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Board display options"
+                  className="hidden h-8.5 w-8.5 rounded-full text-[var(--helios-text-secondary)] hover:bg-[var(--helios-surface)] hover:text-[var(--helios-text-primary)] sm:inline-flex"
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Display options</TooltipContent>
+          </Tooltip>
+          <PopoverContent
+            align="end"
+            className="w-64 rounded-2xl border-[var(--helios-border-strong)] bg-[var(--helios-elevated)] p-4 shadow-[var(--shadow-popover)]"
+          >
+            <div className="mb-3 text-[13px] font-semibold">Board display</div>
+            <div className="space-y-3.5">
               <div className="space-y-1.5">
-                <Label className="text-[11.5px] text-[var(--helios-text-secondary)]">
+                <Label className="text-[12px] text-[var(--helios-text-secondary)]">
                   Card density
                 </Label>
-                <div className="grid grid-cols-2 gap-1 rounded-md border border-[var(--helios-border)] bg-[var(--helios-column)] p-0.5">
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--helios-column)] p-1">
                   {(['comfortable', 'compact'] as const).map((opt) => (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => setDensity(opt)}
                       className={cn(
-                        'rounded py-1 text-[12px] capitalize transition-colors',
+                        'rounded-lg py-1.5 text-[12.5px] capitalize transition-colors',
                         density === opt
                           ? 'bg-[var(--helios-surface)] font-medium text-[var(--helios-text-primary)] shadow-xs'
                           : 'text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]',
@@ -243,8 +255,8 @@ export function BoardToolbar({ filteredCount, totalCount }: BoardToolbarProps) {
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="display-evidence" className="text-[12px] text-[var(--helios-text-secondary)]">
-                  Show verification counts
+                <Label htmlFor="display-evidence" className="text-[12.5px] text-[var(--helios-text-secondary)]">
+                  Verification bar
                 </Label>
                 <Switch
                   id="display-evidence"
@@ -256,50 +268,38 @@ export function BoardToolbar({ filteredCount, totalCount }: BoardToolbarProps) {
           </PopoverContent>
         </Popover>
 
-        {/* GitHub Sync Status */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={refreshLiveGitHub}
-          disabled={syncing}
-          title={
-            mode === 'demo'
-              ? 'Demo workspace (local deterministic state)'
-              : githubStatus?.authenticated
-                ? 'Refresh authorized read-only GitHub PRs'
-                : 'Live GitHub adapter unconfigured'
-          }
-          className="hidden h-8 gap-1.5 border-[var(--helios-border)] bg-[var(--helios-surface)] px-2.5 text-[12px] font-normal text-[var(--helios-text-secondary)] hover:bg-[var(--helios-surface-hover)] hover:text-[var(--helios-text-primary)] lg:inline-flex"
-        >
-          <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} />
-          <span>
-            {mode === 'demo'
-              ? 'Demo Sync'
-              : githubStatus?.authenticated
-                ? 'Sync GitHub'
-                : 'GitHub Offline'}
-          </span>
-        </Button>
+        {/* Live GitHub Sync (shown only when actually in Live mode) */}
+        {mode === 'live' && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={refreshLiveGitHub}
+                disabled={syncing}
+                aria-label={
+                  githubStatus?.authenticated
+                    ? 'Sync authorized GitHub pull requests'
+                    : 'GitHub adapter offline'
+                }
+                className="hidden h-8.5 w-8.5 rounded-full text-[var(--helios-text-secondary)] hover:bg-[var(--helios-surface)] hover:text-[var(--helios-text-primary)] md:inline-flex"
+              >
+                <ArrowsClockwise className={cn('h-4 w-4', syncing && 'animate-spin')} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {githubStatus?.authenticated ? 'Sync GitHub' : 'GitHub offline'}
+            </TooltipContent>
+          </Tooltip>
+        )}
 
-        {/* Command Palette Trigger */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setCommandPaletteOpen(true)}
-          aria-label="Open command palette"
-          className="hidden h-8 gap-1.5 border-[var(--helios-border)] bg-[var(--helios-surface)] px-2 text-[12px] font-normal text-[var(--helios-text-muted)] hover:bg-[var(--helios-surface-hover)] hover:text-[var(--helios-text-primary)] md:inline-flex"
-        >
-          <Command className="h-3.5 w-3.5" />
-          <kbd className="hidden font-mono text-[10.5px] xl:inline">Ctrl K</kbd>
-        </Button>
-
-        {/* Refined New Idea Primary CTA */}
+        {/* Single Clear Deep-Blue Primary Action */}
         <Button
           size="sm"
           onClick={() => openNewIdea('idea')}
-          className="hidden h-8 gap-1.5 rounded-md bg-[var(--helios-accent)] px-3 text-[12.5px] font-medium text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)] md:inline-flex"
+          className="hidden h-8.5 gap-1.5 rounded-full bg-[var(--helios-accent)] px-3.5 text-[13px] font-medium text-[var(--helios-accent-foreground)] shadow-xs transition-colors hover:bg-[var(--helios-accent-hover)] md:inline-flex"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus weight="bold" className="h-3.5 w-3.5" />
           <span>New Idea</span>
         </Button>
       </div>

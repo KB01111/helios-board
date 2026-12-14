@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import {
-  Database,
-  FlaskConical,
-  GitBranch,
-  LogOut,
-  Moon,
-  RefreshCw,
-  RotateCcw,
-  ShieldCheck,
-  Sun,
-} from 'lucide-react';
+  ArrowCounterClockwise,
+  ArrowsClockwise,
+  Check,
+  Flask,
+  MoonStars,
+  SignOut,
+  SunDim,
+} from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useGitHubIntegration } from '@/hooks/useGitHubIntegration';
@@ -46,80 +44,81 @@ export function SettingsView() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-[var(--helios-border)] bg-[var(--helios-canvas)] px-4">
-        <h1 className="text-[15px] font-semibold tracking-[-0.015em]">Settings</h1>
-        <span className="font-mono text-[11px] text-[var(--helios-text-muted)]">
-          Helios Board v0.1
-        </span>
+      <div className="flex h-[56px] shrink-0 items-center justify-between px-5">
+        <h1 className="text-[16px] font-semibold tracking-[-0.02em]">Settings</h1>
+        <span className="font-mono text-[11.5px] text-[var(--helios-text-muted)]">v0.1</span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
-        <div className="mx-auto max-w-[780px] space-y-6">
+      {/* ChatGPT-grade clean single-column settings directly on matte canvas */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-12">
+        <div className="mx-auto max-w-[680px] divide-y divide-[var(--helios-border)]">
           {/* Appearance & Display */}
-          <section className="rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] p-5">
-            <h2 className="text-[14px] font-semibold text-[var(--helios-text-primary)]">
-              Appearance & Workspace Density
-            </h2>
-            <p className="mt-0.5 text-[12.5px] text-[var(--helios-text-secondary)]">
-              Both dark graphite and light alabaster themes are engineered for WCAG 2.2 AA contrast.
-            </p>
+          <section className="space-y-5 pb-8">
+            <div>
+              <h2 className="text-[14.5px] font-semibold text-[var(--helios-text-primary)]">
+                Appearance
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[var(--helios-text-secondary)]">
+                Neutral charcoal dark and studio light themes with deep cobalt accents.
+              </p>
+            </div>
 
-            <div className="mt-4 space-y-4">
+            <div className="space-y-4">
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
-                  <div className="text-[13px] font-medium">Theme</div>
-                  <div className="text-[12px] text-[var(--helios-text-muted)]">
-                    Switch between dark and light visual tokens.
+                  <div className="text-[13.5px] font-medium">Theme</div>
+                  <div className="text-[12.5px] text-[var(--helios-text-muted)]">
+                    Switch between dark charcoal and light surfaces.
                   </div>
                 </div>
-                <div className="inline-flex rounded-lg border border-[var(--helios-border)] bg-[var(--helios-column)] p-0.5">
+                <div className="inline-flex rounded-xl bg-[var(--helios-column)] p-1">
                   <button
                     type="button"
                     onClick={() => setTheme('dark')}
                     className={cn(
-                      'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] transition-colors',
+                      'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] transition-colors',
                       theme === 'dark'
                         ? 'bg-[var(--helios-surface)] font-medium text-[var(--helios-text-primary)] shadow-xs'
-                        : 'text-[var(--helios-text-muted)]',
+                        : 'text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]',
                     )}
                   >
-                    <Moon className="h-3.5 w-3.5" />
+                    <MoonStars weight="duotone" className="h-3.5 w-3.5" />
                     Dark
                   </button>
                   <button
                     type="button"
                     onClick={() => setTheme('light')}
                     className={cn(
-                      'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] transition-colors',
+                      'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] transition-colors',
                       theme === 'light'
                         ? 'bg-[var(--helios-surface)] font-medium text-[var(--helios-text-primary)] shadow-xs'
-                        : 'text-[var(--helios-text-muted)]',
+                        : 'text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]',
                     )}
                   >
-                    <Sun className="h-3.5 w-3.5" />
+                    <SunDim weight="duotone" className="h-3.5 w-3.5" />
                     Light
                   </button>
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-2 border-t border-[var(--helios-border)] pt-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
-                  <div className="text-[13px] font-medium">Card Density</div>
-                  <div className="text-[12px] text-[var(--helios-text-muted)]">
-                    Adjust vertical padding across Kanban columns.
+                  <div className="text-[13.5px] font-medium">Card density</div>
+                  <div className="text-[12.5px] text-[var(--helios-text-muted)]">
+                    Adjust vertical breathing room across board columns.
                   </div>
                 </div>
-                <div className="inline-flex rounded-lg border border-[var(--helios-border)] bg-[var(--helios-column)] p-0.5">
+                <div className="inline-flex rounded-xl bg-[var(--helios-column)] p-1">
                   {(['comfortable', 'compact'] as const).map((opt) => (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => setDensity(opt)}
                       className={cn(
-                        'h-8 rounded-md px-3 text-[12.5px] capitalize transition-colors',
+                        'h-8 rounded-lg px-3 text-[12.5px] capitalize transition-colors',
                         density === opt
                           ? 'bg-[var(--helios-surface)] font-medium text-[var(--helios-text-primary)] shadow-xs'
-                          : 'text-[var(--helios-text-muted)]',
+                          : 'text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]',
                       )}
                     >
                       {opt}
@@ -128,13 +127,13 @@ export function SettingsView() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-4 border-t border-[var(--helios-border)] pt-4">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <Label htmlFor="settings-evidence-summary" className="text-[13px] font-medium">
-                    Show Verification Counts on Board Cards
+                  <Label htmlFor="settings-evidence-summary" className="text-[13.5px] font-medium">
+                    Verification bar on cards
                   </Label>
-                  <p className="text-[12px] text-[var(--helios-text-muted)]">
-                    Display compact passed/failed/stale evidence tallies on Kanban cards.
+                  <p className="text-[12.5px] text-[var(--helios-text-muted)]">
+                    Show segmented evidence progress on board cards.
                   </p>
                 </div>
                 <Switch
@@ -146,38 +145,34 @@ export function SettingsView() {
             </div>
           </section>
 
-          {/* Workspace Mode & Local Persistence */}
-          <section className="rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] p-5">
-            <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[var(--helios-accent)]" />
-              <h2 className="text-[14px] font-semibold">Workspace Namespace & Demo Environment</h2>
+          {/* Workspace Environment */}
+          <section className="space-y-4 py-8">
+            <div>
+              <h2 className="text-[14.5px] font-semibold">Workspace environment</h2>
+              <p className="mt-0.5 text-[13px] text-[var(--helios-text-secondary)]">
+                Demo and Live namespaces stay strictly isolated in browser storage.
+              </p>
             </div>
-            <p className="mt-1 text-[12.5px] text-[var(--helios-text-secondary)]">
-              Demo and Live workspaces use completely isolated local persistence namespaces. Locally
-              authored ideas and acceptance criteria are stored only in this browser.
-            </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setMode('demo')}
                 className={cn(
-                  'rounded-lg border p-3.5 text-left transition-colors',
+                  'rounded-2xl border p-4 text-left transition-colors',
                   mode === 'demo'
-                    ? 'border-[var(--helios-accent)] bg-[var(--helios-accent-muted)]'
-                    : 'border-[var(--helios-border)] bg-[var(--helios-column)] hover:border-[var(--helios-border-strong)]',
+                    ? 'border-[var(--helios-accent-border)] bg-[var(--helios-accent-muted)]'
+                    : 'border-[var(--helios-border)] bg-[var(--helios-surface)] hover:border-[var(--helios-border-strong)]',
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold">Demo Workspace</span>
+                  <span className="text-[13.5px] font-semibold">Demo workspace</span>
                   {mode === 'demo' && (
-                    <span className="font-mono text-[10px] font-medium text-[var(--helios-accent)]">
-                      ACTIVE
-                    </span>
+                    <Check weight="bold" className="h-4 w-4 text-[var(--helios-accent-ink)]" />
                   )}
                 </div>
-                <p className="mt-1 text-[12px] text-[var(--helios-text-secondary)]">
-                  Explore realistic Helios projects, deterministic simulations, and sample visual evidence without credentials.
+                <p className="mt-1 text-[12.5px] leading-[18px] text-[var(--helios-text-secondary)]">
+                  Realistic projects, deterministic simulations, and sample visual diffs.
                 </p>
               </button>
 
@@ -185,28 +180,26 @@ export function SettingsView() {
                 type="button"
                 onClick={() => setMode('live')}
                 className={cn(
-                  'rounded-lg border p-3.5 text-left transition-colors',
+                  'rounded-2xl border p-4 text-left transition-colors',
                   mode === 'live'
-                    ? 'border-[var(--helios-accent)] bg-[var(--helios-accent-muted)]'
-                    : 'border-[var(--helios-border)] bg-[var(--helios-column)] hover:border-[var(--helios-border-strong)]',
+                    ? 'border-[var(--helios-accent-border)] bg-[var(--helios-accent-muted)]'
+                    : 'border-[var(--helios-border)] bg-[var(--helios-surface)] hover:border-[var(--helios-border-strong)]',
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold">Live Workspace</span>
+                  <span className="text-[13.5px] font-semibold">Live workspace</span>
                   {mode === 'live' && (
-                    <span className="font-mono text-[10px] font-medium text-[var(--helios-accent)]">
-                      ACTIVE
-                    </span>
+                    <Check weight="bold" className="h-4 w-4 text-[var(--helios-accent-ink)]" />
                   )}
                 </div>
-                <p className="mt-1 text-[12px] text-[var(--helios-text-secondary)]">
-                  Clean workspace for local planning and authorized read-only GitHub PR sync. Zero demo data contamination.
+                <p className="mt-1 text-[12.5px] leading-[18px] text-[var(--helios-text-secondary)]">
+                  Clean local planning plus authorized read-only GitHub PR sync.
                 </p>
               </button>
             </div>
 
             {mode === 'demo' && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--helios-border)] pt-4">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button
                   variant="outline"
                   size="sm"
@@ -214,18 +207,18 @@ export function SettingsView() {
                     resetDemoWorkspace();
                     toast.success('Demo workspace restored to initial scenarios.');
                   }}
-                  className="h-8 gap-1.5 text-[12px]"
+                  className="h-8.5 gap-1.5 rounded-full px-3.5 text-[12.5px]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <ArrowCounterClockwise className="h-3.5 w-3.5" />
                   Reset Demo Workspace
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={toggleDemoStressDataset}
-                  className="h-8 gap-1.5 text-[12px]"
+                  className="h-8.5 gap-1.5 rounded-full px-3.5 text-[12.5px]"
                 >
-                  <FlaskConical className="h-3.5 w-3.5 text-[var(--helios-accent)]" />
+                  <Flask weight="duotone" className="h-3.5 w-3.5 text-[var(--helios-accent-ink)]" />
                   {demoStressActive
                     ? 'Remove 200 Benchmark Items'
                     : 'Populate +200 Benchmark Items'}
@@ -234,43 +227,40 @@ export function SettingsView() {
             )}
           </section>
 
-          {/* Minimal Read-Only GitHub Integration */}
-          <section className="rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] p-5">
+          {/* Read-Only GitHub Integration */}
+          <section className="space-y-4 py-8">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <GitBranch className="h-4 w-4 text-[var(--helios-accent)]" />
-                <h2 className="text-[14px] font-semibold">Read-Only GitHub Integration</h2>
-              </div>
+              <h2 className="text-[14.5px] font-semibold">Read-only GitHub integration</h2>
               <span
                 className={cn(
-                  'rounded px-2 py-0.5 font-mono text-[10.5px] font-medium',
+                  'rounded-full px-2.5 py-0.5 text-[11px] font-medium',
                   githubStatus?.authenticated
                     ? 'bg-[var(--helios-success-bg)] text-[var(--helios-success)]'
                     : 'bg-[var(--helios-unknown-bg)] text-[var(--helios-unknown)]',
                 )}
               >
                 {githubStatus?.authenticated
-                  ? 'AUTHENTICATED (READ-ONLY)'
+                  ? 'Authenticated'
                   : githubStatus?.configured
-                    ? 'AUTH REQUIRED'
-                    : 'UNCONFIGURED'}
+                    ? 'Auth required'
+                    : 'Unconfigured'}
               </span>
             </div>
 
-            <p className="mt-1.5 text-[12.5px] leading-[18px] text-[var(--helios-text-secondary)]">
-              All GitHub credentials stay strictly server-side (<code className="font-mono text-[11.5px]">GITHUB_TOKEN</code>).
-              No write or merge operations exist. Private GitHub responses are kept in memory only and never persisted to browser storage.
+            <p className="text-[13px] leading-[19px] text-[var(--helios-text-secondary)]">
+              GitHub credentials stay server-side (<code className="font-mono text-[12px]">GITHUB_TOKEN</code>).
+              No write or merge operations exist, and private responses never persist in browser storage.
             </p>
 
             {githubStatus?.errorMessage && (
-              <div className="mt-3 rounded-lg border border-[var(--helios-border)] bg-[var(--helios-column)] px-3 py-2 text-[12px] text-[var(--helios-text-secondary)]">
+              <div className="rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] px-3.5 py-2.5 text-[12.5px] text-[var(--helios-text-secondary)]">
                 {githubStatus.errorMessage}
               </div>
             )}
 
-            <div className="mt-4 space-y-2">
-              <Label htmlFor="adapter-bearer" className="text-[12px] text-[var(--helios-text-secondary)]">
-                Local Adapter Session Token (in-memory only, matches server <code className="font-mono text-[11px]">HELIOS_API_AUTH_TOKEN</code>)
+            <div className="space-y-2">
+              <Label htmlFor="adapter-bearer" className="text-[12.5px] text-[var(--helios-text-secondary)]">
+                Local adapter session token (in-memory only)
               </Label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
@@ -278,91 +268,89 @@ export function SettingsView() {
                   type="password"
                   value={sessionTokenInput}
                   onChange={(e) => setSessionTokenInput(e.target.value)}
-                  placeholder="Enter local session token for /api/github/*"
-                  className="h-9 flex-1 bg-[var(--helios-canvas)] font-mono text-[12px]"
+                  placeholder="Matches server HELIOS_API_AUTH_TOKEN"
+                  className="h-9.5 flex-1 rounded-xl border-[var(--helios-border)] bg-[var(--helios-surface)] font-mono text-[12.5px] shadow-none"
                 />
                 <Button
                   type="button"
                   size="sm"
                   disabled={!sessionTokenInput.trim()}
                   onClick={handleApplySessionToken}
-                  className="h-9 bg-[var(--helios-accent)] text-[var(--helios-accent-foreground)]"
+                  className="h-9.5 rounded-full bg-[var(--helios-accent)] px-4 text-[13px] text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)]"
                 >
                   Authenticate
                 </Button>
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--helios-border)] pt-4">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={refreshLiveGitHub}
                 disabled={syncing || mode !== 'live'}
-                className="h-8 gap-1.5 text-[12px]"
+                className="h-8.5 gap-1.5 rounded-full px-3.5 text-[12.5px]"
               >
-                <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} />
-                Sync Authorized Repositories
+                <ArrowsClockwise className={cn('h-3.5 w-3.5', syncing && 'animate-spin')} />
+                Sync repositories
               </Button>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={disconnectAndClear}
-                className="h-8 gap-1.5 text-[12px] text-[var(--helios-danger)] hover:bg-[var(--helios-danger-bg)] hover:text-[var(--helios-danger)]"
+                className="h-8.5 gap-1.5 rounded-full px-3 text-[12.5px] text-[var(--helios-danger)] hover:bg-[var(--helios-danger-bg)] hover:text-[var(--helios-danger)]"
               >
-                <LogOut className="h-3.5 w-3.5" />
-                Disconnect & Clear Cache
+                <SignOut className="h-3.5 w-3.5" />
+                Disconnect & clear cache
               </Button>
             </div>
           </section>
 
-          {/* Future Architecture & Capabilities */}
-          <section className="rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] p-5">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[var(--helios-accent)]" />
-              <h2 className="text-[14px] font-semibold">Platform Capability Boundaries</h2>
+          {/* Platform Capability Boundaries */}
+          <section className="space-y-4 pt-8">
+            <div>
+              <h2 className="text-[14.5px] font-semibold">Platform boundaries</h2>
+              <p className="mt-0.5 text-[13px] text-[var(--helios-text-secondary)]">
+                Typed contracts live in <code className="font-mono text-[12px]">src/integrations/contracts/</code> for future runtimes.
+              </p>
             </div>
-            <p className="mt-1 text-[12.5px] text-[var(--helios-text-secondary)]">
-              Narrow TypeScript contracts are prepared in <code className="font-mono text-[11.5px]">src/integrations/contracts/</code> for
-              future orchestration and independent verification without coupling the frontend to any execution runtime.
-            </p>
 
-            <div className="mt-3 divide-y divide-[var(--helios-border)] overflow-hidden rounded-lg border border-[var(--helios-border)]">
+            <div className="divide-y divide-[var(--helios-border)] border-t border-b border-[var(--helios-border)]">
               {[
                 {
                   name: 'Helios Board Control Plane',
-                  detail: 'Intent capture, criteria, lifecycle UI, human decision inbox, local persistence',
+                  detail: 'Intent capture, criteria, lifecycle board, human decision inbox',
                   state: 'Active',
                 },
                 {
                   name: 'GitHub Read-Only Integration',
-                  detail: 'Server-side authenticated adapter with repo allowlist & PR/check observation',
-                  state: githubStatus?.authenticated ? 'Connected' : 'Ready (Unconfigured)',
+                  detail: 'Server-side authenticated adapter with repo allowlist',
+                  state: githubStatus?.authenticated ? 'Connected' : 'Unconfigured',
                 },
                 {
                   name: 'Helios Agent Cloud (OpenAI Symphony)',
-                  detail: 'Scheduling, workspace leases, retries, multi-agent orchestration',
-                  state: 'Contract Prepared · Not Connected',
+                  detail: 'Scheduling, workspace leases, multi-agent orchestration',
+                  state: 'Contract prepared',
                 },
                 {
-                  name: 'Helios PR Agent (Independent Verification)',
-                  detail: 'Automated review, finding validation, live visual regression & Windows runtime runs',
-                  state: 'Contract Prepared · Demo Samples Only',
+                  name: 'Helios PR Agent',
+                  detail: 'Automated review, finding validation, visual regression',
+                  state: 'Demo samples only',
                 },
               ].map((row) => (
                 <div
                   key={row.name}
-                  className="flex flex-col justify-between gap-1 bg-[var(--helios-column)] px-3.5 py-2.5 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <div className="text-[12.5px] font-medium text-[var(--helios-text-primary)]">
+                    <div className="text-[13px] font-medium text-[var(--helios-text-primary)]">
                       {row.name}
                     </div>
-                    <div className="text-[11.5px] text-[var(--helios-text-muted)]">
+                    <div className="text-[12px] text-[var(--helios-text-muted)]">
                       {row.detail}
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-[10.5px] text-[var(--helios-text-secondary)]">
+                  <span className="shrink-0 font-mono text-[11px] text-[var(--helios-text-secondary)]">
                     {row.state}
                   </span>
                 </div>

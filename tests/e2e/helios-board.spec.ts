@@ -56,7 +56,9 @@ test.describe('Helios Board — Full E2E, Visual Artifacts & Responsive Review',
       .getByRole('button', { name: 'Improve GPU-accelerated desktop animations', exact: true })
       .click();
     await expect(page).toHaveURL(/\/board\/item\/hl_verify_gpu$/);
-    await expect(page.getByText('Next Decision')).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByText('CI passed · Waiting for Windows runtime verification'),
+    ).toBeVisible();
     await page.waitForTimeout(300);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, '03-work-item-detail-panel.png'),
@@ -64,7 +66,7 @@ test.describe('Helios Board — Full E2E, Visual Artifacts & Responsive Review',
 
     // 7. Verification Evidence & Visual Comparison Slider
     await page.getByRole('tab', { name: 'Verification' }).click();
-    await expect(page.getByText('DEMO SAMPLE ARTIFACT')).toBeVisible();
+    await expect(page.getByText('Demo sample', { exact: true })).toBeVisible();
     await page.waitForTimeout(250);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, '07-verification-evidence.png'),
@@ -78,7 +80,7 @@ test.describe('Helios Board — Full E2E, Visual Artifacts & Responsive Review',
 
     // Exercise Demo Simulation: Complete Verification -> moves to Ready for Merge!
     await page.getByRole('tab', { name: 'Pull Request' }).click();
-    await expect(page.getByText('Demo Simulation Controls')).toBeVisible();
+    await expect(page.getByText(/Demo simulation controls/i)).toBeVisible();
     await page.getByRole('button', { name: /Simulate verification pass/i }).click();
     await expect(
       page.getByRole('dialog').getByText(/Ready to merge PR #142 on GitHub/i),

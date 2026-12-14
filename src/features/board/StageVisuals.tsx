@@ -1,20 +1,20 @@
 import {
-  AlertOctagon,
-  AlertTriangle,
-  CheckCircle2,
+  CaretDoubleUp,
+  CheckCircle,
   Circle,
-  CircleDashed,
   Clock,
+  Code,
+  Flask,
   GitMerge,
-  HelpCircle,
   Lightbulb,
-  Minus,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Wrench,
+  MinusCircle,
+  Question,
+  SealCheck,
+  ShieldWarning,
+  Warning,
+  WarningOctagon,
   XCircle,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import type { EvidenceStatus, LifecycleStage, Priority } from '@/domain/types';
 import { cn } from '@/lib/utils';
 
@@ -25,20 +25,20 @@ export function StageIcon({
   stage: LifecycleStage;
   className?: string;
 }) {
-  const base = cn('h-3.5 w-3.5 shrink-0', className);
+  const base = cn('h-4 w-4 shrink-0', className);
   switch (stage) {
     case 'idea':
-      return <Lightbulb className={cn(base, 'text-[var(--helios-text-muted)]')} />;
+      return <Lightbulb weight="duotone" className={cn(base, 'text-[var(--helios-text-muted)]')} />;
     case 'ready':
-      return <Circle className={cn(base, 'text-[var(--helios-text-secondary)]')} />;
+      return <Circle weight="duotone" className={cn(base, 'text-[var(--helios-text-secondary)]')} />;
     case 'building':
-      return <Wrench className={cn(base, 'text-[var(--helios-info)]')} />;
+      return <Code weight="duotone" className={cn(base, 'text-[var(--helios-accent-ink)]')} />;
     case 'verifying':
-      return <CircleDashed className={cn(base, 'text-[var(--helios-warning)]')} />;
+      return <Flask weight="duotone" className={cn(base, 'text-[var(--helios-warning)]')} />;
     case 'ready_for_merge':
-      return <ShieldCheck className={cn(base, 'text-[var(--helios-success)]')} />;
+      return <SealCheck weight="duotone" className={cn(base, 'text-[var(--helios-success)]')} />;
     case 'merged':
-      return <GitMerge className={cn(base, 'text-[var(--helios-merged)]')} />;
+      return <GitMerge weight="duotone" className={cn(base, 'text-[var(--helios-merged)]')} />;
   }
 }
 
@@ -49,23 +49,23 @@ export function EvidenceStatusGlyph({
   status: EvidenceStatus;
   className?: string;
 }) {
-  const base = cn('h-3.5 w-3.5 shrink-0', className);
+  const base = cn('h-4 w-4 shrink-0', className);
   switch (status) {
     case 'passed':
-      return <CheckCircle2 className={cn(base, 'text-[var(--helios-success)]')} />;
+      return <CheckCircle weight="fill" className={cn(base, 'text-[var(--helios-success)]')} />;
     case 'failed':
-      return <XCircle className={cn(base, 'text-[var(--helios-danger)]')} />;
+      return <XCircle weight="fill" className={cn(base, 'text-[var(--helios-danger)]')} />;
     case 'blocked':
-      return <ShieldAlert className={cn(base, 'text-[var(--helios-danger)]')} />;
+      return <ShieldWarning weight="fill" className={cn(base, 'text-[var(--helios-danger)]')} />;
     case 'stale':
-      return <AlertTriangle className={cn(base, 'text-[var(--helios-warning)]')} />;
+      return <Warning weight="fill" className={cn(base, 'text-[var(--helios-warning)]')} />;
     case 'pending':
-      return <Clock className={cn(base, 'text-[var(--helios-info)]')} />;
+      return <Clock weight="duotone" className={cn(base, 'text-[var(--helios-accent-ink)]')} />;
     case 'unavailable':
-      return <Minus className={cn(base, 'text-[var(--helios-unknown)]')} />;
+      return <MinusCircle weight="regular" className={cn(base, 'text-[var(--helios-unknown)]')} />;
     case 'unknown':
     default:
-      return <HelpCircle className={cn(base, 'text-[var(--helios-unknown)]')} />;
+      return <Question weight="duotone" className={cn(base, 'text-[var(--helios-unknown)]')} />;
   }
 }
 
@@ -98,7 +98,7 @@ export function evidenceStatusTone(status: EvidenceStatus): string {
     case 'stale':
       return 'bg-[var(--helios-warning-bg)] text-[var(--helios-warning)]';
     case 'pending':
-      return 'bg-[var(--helios-info-bg)] text-[var(--helios-info)]';
+      return 'bg-[var(--helios-info-bg)] text-[var(--helios-accent-ink)]';
     case 'unavailable':
     case 'unknown':
       return 'bg-[var(--helios-unknown-bg)] text-[var(--helios-unknown)]';
@@ -115,10 +115,10 @@ export function PriorityIndicator({
   if (priority === 'urgent') {
     return (
       <span
-        className="inline-flex items-center gap-1 font-mono text-[10.5px] font-medium text-[var(--helios-danger)]"
+        className="inline-flex items-center gap-1 rounded-full bg-[var(--helios-danger-bg)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--helios-danger)]"
         title="Priority: Urgent"
       >
-        <AlertOctagon className="h-3 w-3 shrink-0" />
+        <WarningOctagon weight="fill" className="h-3 w-3 shrink-0" />
         {showLabel && <span>Urgent</span>}
       </span>
     );
@@ -126,17 +126,17 @@ export function PriorityIndicator({
   if (priority === 'high') {
     return (
       <span
-        className="inline-flex items-center gap-1 font-mono text-[10.5px] font-medium text-[var(--helios-accent)]"
+        className="inline-flex items-center gap-1 rounded-full bg-[var(--helios-accent-muted)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--helios-accent-ink)]"
         title="Priority: High"
       >
-        <Sparkles className="h-3 w-3 shrink-0" />
+        <CaretDoubleUp weight="bold" className="h-3 w-3 shrink-0" />
         {showLabel && <span>High</span>}
       </span>
     );
   }
   if (showLabel) {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--helios-text-muted)]">
+      <span className="inline-flex items-center gap-1 text-[11px] text-[var(--helios-text-muted)]">
         <span className="capitalize">{priority}</span>
       </span>
     );

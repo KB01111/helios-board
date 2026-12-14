@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
-  Columns3,
-  FolderGit2,
+  ArrowsClockwise,
+  BellRinging,
+  FolderSimple,
+  GearSix,
   GitPullRequest,
-  Moon,
+  Kanban,
+  MoonStars,
   Plus,
-  RefreshCw,
-  Settings,
-  Sun,
-} from 'lucide-react';
+  SunDim,
+} from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { PLANNING_STAGES, STAGE_METADATA } from '@/domain/types';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
@@ -44,7 +44,6 @@ export function CommandPalette() {
   const evaluatedItems = useEvaluatedWorkItems();
   const { refreshLiveGitHub } = useGitHubIntegration();
 
-  // Extract active workItemId if user is viewing one
   const activeItemMatch = location.pathname.match(/^\/board\/item\/([^/]+)$/);
   const activeItemId = activeItemMatch?.[1] ?? null;
   const activeEntry = activeItemId
@@ -59,7 +58,6 @@ export function CommandPalette() {
         return;
       }
 
-      // Single-key 'c' shortcut to capture New Idea when not typing inside an input/textarea
       const tag = (e.target as HTMLElement | null)?.tagName;
       const isEditing =
         tag === 'INPUT' ||
@@ -119,20 +117,20 @@ export function CommandPalette() {
         {/* Quick Actions */}
         <CommandGroup heading="Actions">
           <CommandItem onSelect={() => runAndClose(() => openNewIdea('idea'))}>
-            <Plus className="mr-2 h-4 w-4 text-[var(--helios-accent)]" />
+            <Plus weight="bold" className="mr-2 h-4 w-4 text-[var(--helios-accent-ink)]" />
             <span>Create New Idea</span>
             <CommandShortcut>C</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runAndClose(() => toggleTheme())}>
             {theme === 'dark' ? (
-              <Sun className="mr-2 h-4 w-4" />
+              <SunDim weight="duotone" className="mr-2 h-4 w-4" />
             ) : (
-              <Moon className="mr-2 h-4 w-4" />
+              <MoonStars weight="duotone" className="mr-2 h-4 w-4" />
             )}
             <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} Theme</span>
           </CommandItem>
           <CommandItem onSelect={() => runAndClose(() => void refreshLiveGitHub())}>
-            <RefreshCw className="mr-2 h-4 w-4" />
+            <ArrowsClockwise className="mr-2 h-4 w-4" />
             <span>Refresh GitHub Information</span>
           </CommandItem>
         </CommandGroup>
@@ -142,19 +140,19 @@ export function CommandPalette() {
         {/* Navigation */}
         <CommandGroup heading="Navigation">
           <CommandItem onSelect={() => runAndClose(() => navigate('/board'))}>
-            <Columns3 className="mr-2 h-4 w-4" />
+            <Kanban weight="duotone" className="mr-2 h-4 w-4" />
             <span>Go to Board</span>
           </CommandItem>
           <CommandItem onSelect={() => runAndClose(() => navigate('/attention'))}>
-            <AlertCircle className="mr-2 h-4 w-4" />
+            <BellRinging weight="duotone" className="mr-2 h-4 w-4" />
             <span>Go to Needs Attention</span>
           </CommandItem>
           <CommandItem onSelect={() => runAndClose(() => navigate('/pull-requests'))}>
-            <GitPullRequest className="mr-2 h-4 w-4" />
+            <GitPullRequest weight="duotone" className="mr-2 h-4 w-4" />
             <span>Go to Pull Requests</span>
           </CommandItem>
           <CommandItem onSelect={() => runAndClose(() => navigate('/settings'))}>
-            <Settings className="mr-2 h-4 w-4" />
+            <GearSix weight="duotone" className="mr-2 h-4 w-4" />
             <span>Go to Settings</span>
           </CommandItem>
         </CommandGroup>
@@ -171,7 +169,7 @@ export function CommandPalette() {
               })
             }
           >
-            <FolderGit2 className="mr-2 h-4 w-4" />
+            <FolderSimple weight="duotone" className="mr-2 h-4 w-4" />
             <span>All Projects</span>
           </CommandItem>
           {projects.map((project) => (
@@ -184,7 +182,7 @@ export function CommandPalette() {
                 })
               }
             >
-              <FolderGit2 className="mr-2 h-4 w-4 text-[var(--helios-text-muted)]" />
+              <FolderSimple className="mr-2 h-4 w-4 text-[var(--helios-text-muted)]" />
               <span>{project.name}</span>
               <span className="ml-auto font-mono text-[11px] text-[var(--helios-text-muted)]">
                 {shortRepoName(project.repoFullName)}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { CaretDown, CaretRight, Plus, Trash } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { PRIORITIES, PRIORITY_LABELS, type Priority } from '@/domain/types';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
@@ -126,12 +126,12 @@ export function NewIdeaDialog() {
         setOpen(next);
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto border-[var(--helios-border-strong)] bg-[var(--helios-elevated)] p-0 sm:max-w-[560px]">
-        <DialogHeader className="border-b border-[var(--helios-border)] px-5 pt-5 pb-3.5">
-          <DialogTitle className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--helios-text-primary)]">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-2xl border-[var(--helios-border-strong)] bg-[var(--helios-elevated)] p-0 sm:max-w-[560px]">
+        <DialogHeader className="border-b border-[var(--helios-border)] px-6 pt-5 pb-4">
+          <DialogTitle className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--helios-text-primary)]">
             Capture New Idea
           </DialogTitle>
-          <DialogDescription className="text-[12.5px] text-[var(--helios-text-secondary)]">
+          <DialogDescription className="text-[13px] text-[var(--helios-text-secondary)]">
             Describe the outcome you want to achieve. Add acceptance criteria now or refine them later.
           </DialogDescription>
         </DialogHeader>
@@ -141,11 +141,11 @@ export function NewIdeaDialog() {
             e.preventDefault();
             handleSubmit(defaultStage);
           }}
-          className="space-y-4 px-5 py-4"
+          className="space-y-4 px-6 py-5"
         >
           {/* Natural-language primary composer */}
-          <div className="space-y-2">
-            <Label htmlFor="idea-title" className="text-[12px] font-medium text-[var(--helios-text-secondary)]">
+          <div className="space-y-1.5">
+            <Label htmlFor="idea-title" className="text-[12.5px] font-medium text-[var(--helios-text-secondary)]">
               What do you want to build or resolve?
             </Label>
             <Input
@@ -154,12 +154,12 @@ export function NewIdeaDialog() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Add keyboard quick-triage shortcuts to Needs Attention"
-              className="h-10 border-[var(--helios-border-strong)] bg-[var(--helios-surface)] text-[14px] font-medium placeholder:font-normal placeholder:text-[var(--helios-text-muted)]"
+              className="h-10.5 rounded-xl border-[var(--helios-border-strong)] bg-[var(--helios-canvas)] text-[14px] font-medium shadow-none placeholder:font-normal placeholder:text-[var(--helios-text-muted)]"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="idea-description" className="text-[12px] font-medium text-[var(--helios-text-secondary)]">
+          <div className="space-y-1.5">
+            <Label htmlFor="idea-description" className="text-[12.5px] font-medium text-[var(--helios-text-secondary)]">
               Context & intent <span className="font-normal text-[var(--helios-text-muted)]">(optional)</span>
             </Label>
             <Textarea
@@ -168,7 +168,7 @@ export function NewIdeaDialog() {
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Explain why this matters, constraints to respect, or edge cases to verify..."
-              className="resize-none border-[var(--helios-border)] bg-[var(--helios-surface)] text-[13px] leading-[19px] placeholder:text-[var(--helios-text-muted)]"
+              className="resize-none rounded-xl border-[var(--helios-border)] bg-[var(--helios-canvas)] text-[13.5px] leading-[20px] shadow-none placeholder:text-[var(--helios-text-muted)]"
             />
           </div>
 
@@ -179,7 +179,7 @@ export function NewIdeaDialog() {
                 Repository / Project
               </Label>
               <Select value={projectId} onValueChange={setProjectId}>
-                <SelectTrigger id="idea-project" className="h-9 w-full bg-[var(--helios-surface)] text-[13px]">
+                <SelectTrigger id="idea-project" className="h-9.5 w-full bg-[var(--helios-canvas)] text-[13px]">
                   <SelectValue placeholder="Select project" />
                 </SelectTrigger>
                 <SelectContent>
@@ -197,7 +197,7 @@ export function NewIdeaDialog() {
                 Priority
               </Label>
               <Select value={priority} onValueChange={(v) => setPriority(v as Priority)}>
-                <SelectTrigger id="idea-priority" className="h-9 w-full bg-[var(--helios-surface)] text-[13px]">
+                <SelectTrigger id="idea-priority" className="h-9.5 w-full bg-[var(--helios-canvas)] text-[13px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -216,23 +216,23 @@ export function NewIdeaDialog() {
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="flex w-full items-center gap-1.5 rounded-md py-1 text-left text-[12.5px] font-medium text-[var(--helios-text-secondary)] hover:text-[var(--helios-text-primary)]"
+                className="flex w-full items-center gap-1.5 rounded-lg py-1.5 text-left text-[13px] font-medium text-[var(--helios-text-secondary)] hover:text-[var(--helios-text-primary)]"
               >
                 {showAdvanced ? (
-                  <ChevronDown className="h-3.5 w-3.5" />
+                  <CaretDown className="h-3.5 w-3.5" />
                 ) : (
-                  <ChevronRight className="h-3.5 w-3.5" />
+                  <CaretRight className="h-3.5 w-3.5" />
                 )}
                 <span>Definition of done, objective & PR link</span>
                 {criteria.length > 0 && (
-                  <span className="ml-1 rounded bg-[var(--helios-column)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--helios-text-muted)]">
+                  <span className="ml-1 rounded-full bg-[var(--helios-column)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--helios-text-muted)]">
                     {criteria.length} criteria
                   </span>
                 )}
               </button>
             </CollapsibleTrigger>
 
-            <CollapsibleContent className="mt-3 space-y-3.5 rounded-lg border border-[var(--helios-border)] bg-[var(--helios-column)] p-3.5">
+            <CollapsibleContent className="mt-2.5 space-y-3.5 rounded-xl border border-[var(--helios-border)] bg-[var(--helios-canvas)] p-4">
               <div className="space-y-1.5">
                 <Label htmlFor="idea-objective" className="text-[12px] text-[var(--helios-text-secondary)]">
                   Success objective
@@ -242,7 +242,7 @@ export function NewIdeaDialog() {
                   value={objective}
                   onChange={(e) => setObjective(e.target.value)}
                   placeholder="One-sentence outcome that proves completion"
-                  className="h-8 bg-[var(--helios-surface)] text-[12.5px]"
+                  className="h-9 rounded-xl bg-[var(--helios-surface)] text-[13px] shadow-none"
                 />
               </div>
 
@@ -255,7 +255,7 @@ export function NewIdeaDialog() {
                     {criteria.map((item, idx) => (
                       <li
                         key={`${item}-${idx}`}
-                        className="flex items-center justify-between gap-2 rounded-md border border-[var(--helios-border)] bg-[var(--helios-surface)] px-2.5 py-1.5 text-[12.5px]"
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] px-3 py-2 text-[12.5px]"
                       >
                         <span className="min-w-0 flex-1">{item}</span>
                         <button
@@ -264,7 +264,7 @@ export function NewIdeaDialog() {
                           aria-label={`Remove criterion: ${item}`}
                           className="text-[var(--helios-text-muted)] hover:text-[var(--helios-danger)]"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash className="h-3.5 w-3.5" />
                         </button>
                       </li>
                     ))}
@@ -282,16 +282,16 @@ export function NewIdeaDialog() {
                       }
                     }}
                     placeholder="Add a verifiable completion criterion..."
-                    className="h-8 bg-[var(--helios-surface)] text-[12.5px]"
+                    className="h-9 rounded-xl bg-[var(--helios-surface)] text-[13px] shadow-none"
                   />
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleAddCriterion}
-                    className="h-8 shrink-0 px-2.5"
+                    className="h-9 shrink-0 rounded-xl px-3"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus weight="bold" className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </div>
@@ -302,7 +302,7 @@ export function NewIdeaDialog() {
                     Link existing pull request <span className="text-[var(--helios-text-muted)]">(optional)</span>
                   </Label>
                   <Select value={linkedPrId} onValueChange={setLinkedPrId}>
-                    <SelectTrigger id="idea-pr-link" className="h-8 w-full bg-[var(--helios-surface)] text-[12.5px]">
+                    <SelectTrigger id="idea-pr-link" className="h-9 w-full bg-[var(--helios-surface)] text-[13px]">
                       <SelectValue placeholder="None" />
                     </SelectTrigger>
                     <SelectContent>
@@ -320,8 +320,8 @@ export function NewIdeaDialog() {
           </Collapsible>
 
           {/* Footer Actions */}
-          <div className="flex flex-col-reverse gap-2 border-t border-[var(--helios-border)] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-[11.5px] text-[var(--helios-text-muted)]">
+          <div className="flex flex-col-reverse gap-2 border-t border-[var(--helios-border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-[12px] text-[var(--helios-text-muted)]">
               Saved locally in this browser.
             </span>
 
@@ -331,7 +331,7 @@ export function NewIdeaDialog() {
                 variant="outline"
                 size="sm"
                 onClick={() => handleSubmit('idea')}
-                className="h-9 border-[var(--helios-border-strong)] px-3 text-[12.5px]"
+                className="h-9 rounded-full border-[var(--helios-border-strong)] px-4 text-[13px]"
               >
                 Save as Idea
               </Button>
@@ -339,7 +339,7 @@ export function NewIdeaDialog() {
                 type="button"
                 size="sm"
                 onClick={() => handleSubmit('ready')}
-                className="h-9 bg-[var(--helios-accent)] px-3.5 text-[12.5px] font-medium text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)]"
+                className="h-9 rounded-full bg-[var(--helios-accent)] px-4 text-[13px] font-medium text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)]"
               >
                 Mark as Ready
               </Button>

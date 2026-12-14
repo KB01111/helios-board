@@ -2,19 +2,20 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
-  AlertCircle,
-  Columns3,
-  FolderGit2,
+  BellRinging,
+  CaretUpDown,
+  Check,
+  FolderSimple,
+  GearSix,
   GitPullRequest,
-  Menu,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Kanban,
+  List,
+  MagnifyingGlass,
+  MoonStars,
   Plus,
-  Search,
-  Settings,
-  Sun,
-} from 'lucide-react';
+  SidebarSimple,
+  SunDim,
+} from '@phosphor-icons/react';
 import { HeliosMark } from '@/components/layout/HeliosMark';
 import { HELIOS_FAST_EASE } from '@/components/motion/HeliosMotion';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
@@ -41,7 +42,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
 interface AppShellProps {
@@ -82,14 +82,14 @@ export function AppShell({ children }: AppShellProps) {
     {
       to: '/board',
       label: 'Board',
-      icon: Columns3,
+      icon: Kanban,
       badge: null as number | null,
       critical: false,
     },
     {
       to: '/attention',
       label: 'Needs Attention',
-      icon: AlertCircle,
+      icon: BellRinging,
       badge: attentionItems.length > 0 ? attentionItems.length : null,
       critical: criticalAttentionCount > 0,
     },
@@ -103,7 +103,7 @@ export function AppShell({ children }: AppShellProps) {
     {
       to: '/settings',
       label: 'Settings',
-      icon: Settings,
+      icon: GearSix,
       badge: null as number | null,
       critical: false,
     },
@@ -122,7 +122,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Brand & Workspace Selector */}
       <div
         className={cn(
-          'flex h-[52px] shrink-0 items-center border-b border-[var(--helios-border)]',
+          'flex h-[56px] shrink-0 items-center',
           collapsed ? 'justify-center px-2' : 'justify-between px-3',
         )}
       >
@@ -132,53 +132,54 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               aria-label="Switch workspace mode"
               className={cn(
-                'flex items-center gap-2.5 rounded-md px-1.5 py-1 text-left transition-colors duration-150 hover:bg-[var(--sidebar-accent)]',
-                collapsed ? 'justify-center' : 'min-w-0 flex-1',
+                'flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors duration-150 hover:bg-[var(--sidebar-accent)]',
+                collapsed ? 'justify-center px-1.5' : 'min-w-0 flex-1',
               )}
             >
               <HeliosMark />
               {!collapsed && (
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[13.5px] font-semibold tracking-[-0.015em]">
+                <>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13.5px] font-semibold tracking-[-0.015em] text-[var(--helios-text-primary)]">
                       Helios Board
-                    </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--helios-text-muted)]">
+                      <span
+                        className={cn(
+                          'inline-block h-1.5 w-1.5 rounded-full',
+                          mode === 'demo'
+                            ? 'bg-[var(--helios-accent-ink)]'
+                            : githubStatus?.authenticated
+                              ? 'bg-[var(--helios-success)]'
+                              : 'bg-[var(--helios-unknown)]',
+                        )}
+                      />
+                      <span className="truncate">
+                        {mode === 'demo' ? 'Demo' : 'Live'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-[var(--helios-text-muted)]">
-                    <span
-                      className={cn(
-                        'inline-block h-1.5 w-1.5 rounded-full',
-                        mode === 'demo'
-                          ? 'bg-[var(--helios-accent)]'
-                          : githubStatus?.authenticated
-                            ? 'bg-[var(--helios-success)]'
-                            : 'bg-[var(--helios-unknown)]',
-                      )}
-                    />
-                    <span className="truncate">
-                      {mode === 'demo' ? 'Demo Workspace' : 'Live Workspace'}
-                    </span>
-                  </div>
-                </div>
+                  <CaretUpDown className="h-3.5 w-3.5 shrink-0 text-[var(--helios-text-muted)]" />
+                </>
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-60">
-            <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wider text-[var(--helios-text-muted)]">
-              Workspace Environment
+          <DropdownMenuContent align="start" className="w-64">
+            <DropdownMenuLabel className="text-[11px] font-medium text-[var(--helios-text-muted)]">
+              Workspace environment
             </DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => setMode('demo')}
               className="flex flex-col items-start gap-0.5 py-2"
             >
               <div className="flex w-full items-center justify-between text-[13px] font-medium">
-                <span>Demo Workspace</span>
+                <span>Demo workspace</span>
                 {mode === 'demo' && (
-                  <span className="font-mono text-[10px] text-[var(--helios-accent)]">ACTIVE</span>
+                  <Check weight="bold" className="h-3.5 w-3.5 text-[var(--helios-accent-ink)]" />
                 )}
               </div>
               <span className="text-[11.5px] text-[var(--helios-text-muted)]">
-                Interactive scenarios, local storage & simulation controls
+                Interactive scenarios & deterministic simulations
               </span>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -186,13 +187,13 @@ export function AppShell({ children }: AppShellProps) {
               className="flex flex-col items-start gap-0.5 py-2"
             >
               <div className="flex w-full items-center justify-between text-[13px] font-medium">
-                <span>Live Workspace</span>
+                <span>Live workspace</span>
                 {mode === 'live' && (
-                  <span className="font-mono text-[10px] text-[var(--helios-success)]">ACTIVE</span>
+                  <Check weight="bold" className="h-3.5 w-3.5 text-[var(--helios-success)]" />
                 )}
               </div>
               <span className="text-[11.5px] text-[var(--helios-text-muted)]">
-                Isolated local tasks & authorized read-only GitHub sync
+                Local tasks & read-only GitHub sync
               </span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -206,9 +207,9 @@ export function AppShell({ children }: AppShellProps) {
                 size="icon"
                 onClick={toggleSidebar}
                 aria-label="Collapse sidebar"
-                className="h-7 w-7 shrink-0 text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]"
+                className="h-8 w-8 shrink-0 rounded-lg text-[var(--helios-text-muted)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--helios-text-primary)]"
               >
-                <PanelLeftClose className="h-4 w-4" />
+                <SidebarSimple className="h-[17px] w-[17px]" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">Collapse sidebar</TooltipContent>
@@ -217,7 +218,7 @@ export function AppShell({ children }: AppShellProps) {
       </div>
 
       {/* Primary Navigation */}
-      <nav aria-label="Primary navigation" className="flex flex-col gap-0.5 p-2">
+      <nav aria-label="Primary navigation" className="flex flex-col gap-0.5 px-2.5 pt-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -231,18 +232,19 @@ export function AppShell({ children }: AppShellProps) {
               to={item.to}
               onClick={() => setMobileNavOpen(false)}
               className={cn(
-                'group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors duration-150',
+                'group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] transition-colors duration-150',
                 collapsed && 'justify-center px-0',
                 isActive
-                  ? 'bg-[var(--sidebar-accent)] text-[var(--helios-text-primary)]'
-                  : 'text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--helios-text-primary)]',
+                  ? 'bg-[var(--sidebar-accent)] font-medium text-[var(--helios-text-primary)]'
+                  : 'text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)]/60 hover:text-[var(--helios-text-primary)]',
               )}
             >
               <Icon
+                weight={isActive ? 'duotone' : 'regular'}
                 className={cn(
-                  'h-4 w-4 shrink-0',
+                  'h-[17px] w-[17px] shrink-0 transition-colors',
                   isActive
-                    ? 'text-[var(--helios-accent)]'
+                    ? 'text-[var(--helios-accent-ink)]'
                     : item.critical
                       ? 'text-[var(--helios-danger)]'
                       : 'text-[var(--helios-text-muted)] group-hover:text-[var(--helios-text-secondary)]',
@@ -252,10 +254,10 @@ export function AppShell({ children }: AppShellProps) {
               {!collapsed && item.badge !== null && (
                 <span
                   className={cn(
-                    'rounded px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none',
+                    'font-mono text-[11px] font-medium leading-none',
                     item.critical
-                      ? 'bg-[var(--helios-danger-bg)] text-[var(--helios-danger)]'
-                      : 'bg-[var(--helios-column)] text-[var(--helios-text-secondary)]',
+                      ? 'rounded-full bg-[var(--helios-danger-bg)] px-1.5 py-0.5 text-[var(--helios-danger)]'
+                      : 'text-[var(--helios-text-muted)]',
                   )}
                 >
                   {item.badge}
@@ -280,20 +282,18 @@ export function AppShell({ children }: AppShellProps) {
         })}
       </nav>
 
-      <Separator className="mx-2 w-auto bg-[var(--helios-border)]" />
-
-      {/* Projects & Repositories */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2.5">
+      {/* Projects & Repositories — separated by clean whitespace, no horizontal rule */}
+      <div className="mt-6 flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5">
         {!collapsed && (
-          <div className="mb-1.5 flex items-center justify-between px-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--helios-text-muted)]">
+          <div className="mb-1.5 flex items-center justify-between px-2.5">
+            <span className="text-[11.5px] font-medium text-[var(--helios-text-muted)]">
               Projects
             </span>
             {projectFilter !== 'all' && (
               <button
                 type="button"
                 onClick={() => handleProjectClick('all')}
-                className="text-[11px] text-[var(--helios-accent)] hover:underline"
+                className="text-[11.5px] font-medium text-[var(--helios-accent-ink)] hover:underline"
               >
                 All
               </button>
@@ -307,13 +307,21 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               onClick={() => handleProjectClick('all')}
               className={cn(
-                'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors duration-150',
+                'flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] transition-colors duration-150',
                 projectFilter === 'all' && location.pathname.startsWith('/board')
                   ? 'bg-[var(--sidebar-accent)] font-medium text-[var(--helios-text-primary)]'
-                  : 'text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--helios-text-primary)]',
+                  : 'text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)]/60 hover:text-[var(--helios-text-primary)]',
               )}
             >
-              <FolderGit2 className="h-3.5 w-3.5 shrink-0 text-[var(--helios-text-muted)]" />
+              <FolderSimple
+                weight={projectFilter === 'all' && location.pathname.startsWith('/board') ? 'duotone' : 'regular'}
+                className={cn(
+                  'h-4 w-4 shrink-0',
+                  projectFilter === 'all' && location.pathname.startsWith('/board')
+                    ? 'text-[var(--helios-accent-ink)]'
+                    : 'text-[var(--helios-text-muted)]',
+                )}
+              />
               <span className="truncate">All Projects</span>
             </button>
           )}
@@ -326,17 +334,17 @@ export function AppShell({ children }: AppShellProps) {
                 type="button"
                 onClick={() => handleProjectClick(project.id)}
                 className={cn(
-                  'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors duration-150',
+                  'flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] transition-colors duration-150',
                   collapsed && 'justify-center px-0',
                   active
                     ? 'bg-[var(--sidebar-accent)] font-medium text-[var(--helios-text-primary)]'
-                    : 'text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--helios-text-primary)]',
+                    : 'text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)]/60 hover:text-[var(--helios-text-primary)]',
                 )}
               >
                 <span
                   className={cn(
-                    'h-2 w-2 shrink-0 rounded-full',
-                    active ? 'bg-[var(--helios-accent)]' : 'bg-[var(--helios-border-strong)]',
+                    'h-1.5 w-1.5 shrink-0 rounded-full transition-colors',
+                    active ? 'bg-[var(--helios-accent-ink)]' : 'bg-[var(--helios-text-muted)]/55',
                   )}
                 />
                 {!collapsed && <span className="truncate">{project.name}</span>}
@@ -357,41 +365,8 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       </div>
 
-      {/* Footer: Integration Status & Theme */}
-      <div className="shrink-0 border-t border-[var(--helios-border)] p-2">
-        {!collapsed ? (
-          <div className="mb-2 rounded-md border border-[var(--helios-border)] bg-[var(--helios-surface)] px-2.5 py-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-[var(--helios-text-secondary)]">
-                {mode === 'demo' ? 'Demo Mode' : 'GitHub Read-Only'}
-              </span>
-              <span
-                className={cn(
-                  'rounded px-1.5 py-0.5 font-mono text-[10px] font-medium',
-                  mode === 'demo'
-                    ? 'bg-[var(--helios-accent-muted)] text-[var(--helios-accent)]'
-                    : githubStatus?.authenticated
-                      ? 'bg-[var(--helios-success-bg)] text-[var(--helios-success)]'
-                      : 'bg-[var(--helios-unknown-bg)] text-[var(--helios-unknown)]',
-                )}
-              >
-                {mode === 'demo'
-                  ? 'LOCAL'
-                  : githubStatus?.authenticated
-                    ? 'SYNCED'
-                    : 'OFFLINE'}
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-[15px] text-[var(--helios-text-muted)]">
-              {mode === 'demo'
-                ? 'Stored in this browser. No external credentials needed.'
-                : githubStatus?.authenticated
-                  ? `${githubStatus.allowedRepos.length} authorized repo(s)`
-                  : 'Configure adapter in Settings for live PRs.'}
-            </p>
-          </div>
-        ) : null}
-
+      {/* Distilled Footer: Single calm theme switch (and expand toggle when collapsed) */}
+      <div className="shrink-0 p-2.5">
         <div
           className={cn(
             'flex items-center gap-1',
@@ -406,9 +381,9 @@ export function AppShell({ children }: AppShellProps) {
                   size="icon"
                   onClick={toggleSidebar}
                   aria-label="Expand sidebar"
-                  className="h-8 w-8 text-[var(--helios-text-muted)] hover:text-[var(--helios-text-primary)]"
+                  className="h-8 w-8 rounded-lg text-[var(--helios-text-muted)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--helios-text-primary)]"
                 >
-                  <PanelLeftOpen className="h-4 w-4" />
+                  <SidebarSimple className="h-[17px] w-[17px]" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">Expand sidebar</TooltipContent>
@@ -423,14 +398,14 @@ export function AppShell({ children }: AppShellProps) {
                 onClick={toggleTheme}
                 aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
                 className={cn(
-                  'text-[var(--helios-text-secondary)] hover:text-[var(--helios-text-primary)]',
-                  collapsed ? 'h-8 w-8' : 'h-8 flex-1 justify-start gap-2 px-2 text-[12.5px]',
+                  'rounded-xl text-[var(--helios-text-secondary)] hover:bg-[var(--sidebar-accent)] hover:text-[var(--helios-text-primary)]',
+                  collapsed ? 'h-8 w-8' : 'h-9 flex-1 justify-start gap-2.5 px-2.5 text-[13px] font-normal',
                 )}
               >
                 {theme === 'dark' ? (
-                  <Sun className="h-3.5 w-3.5 shrink-0" />
+                  <SunDim weight="duotone" className="h-[17px] w-[17px] shrink-0" />
                 ) : (
-                  <Moon className="h-3.5 w-3.5 shrink-0" />
+                  <MoonStars weight="duotone" className="h-[17px] w-[17px] shrink-0" />
                 )}
                 {!collapsed && <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>}
               </Button>
@@ -446,15 +421,13 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-[var(--helios-canvas)] text-[var(--helios-text-primary)]">
-      {/* Skip to main content link for keyboard accessibility */}
       <a
         href="#helios-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[var(--helios-accent)] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--helios-accent-foreground)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-[var(--helios-accent)] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--helios-accent-foreground)]"
       >
         Skip to main content
       </a>
 
-      {/* Accessible screen-reader live region */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
@@ -462,7 +435,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Desktop Collapsible Sidebar */}
       <motion.aside
         initial={false}
-        animate={{ width: effectiveSidebarCollapsed ? 60 : 216 }}
+        animate={{ width: effectiveSidebarCollapsed ? 60 : 228 }}
         transition={HELIOS_FAST_EASE}
         className="hidden h-full shrink-0 overflow-hidden border-r border-[var(--helios-border)] md:block"
       >
@@ -486,44 +459,39 @@ export function AppShell({ children }: AppShellProps) {
       {/* Main Content Region */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile Compact Top Header (< md) */}
-        <header className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--helios-border)] bg-[var(--helios-sidebar)] px-3 md:hidden">
+        <header className="flex h-[54px] shrink-0 items-center justify-between gap-2 border-b border-[var(--helios-border)] bg-[var(--helios-sidebar)] px-3 md:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="h-10 w-10 shrink-0 text-[var(--helios-text-primary)]"
+              className="h-9 w-9 shrink-0 rounded-xl text-[var(--helios-text-primary)]"
             >
-              <Menu className="h-5 w-5" />
+              <List className="h-5 w-5" />
             </Button>
             <HeliosMark className="h-5 w-5" />
             <span className="truncate text-[14px] font-semibold tracking-[-0.015em]">
               Helios Board
             </span>
-            {mode === 'demo' && (
-              <span className="rounded bg-[var(--helios-accent-muted)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--helios-accent)]">
-                DEMO
-              </span>
-            )}
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setCommandPaletteOpen(true)}
               aria-label="Open command palette"
-              className="h-10 w-10 text-[var(--helios-text-secondary)]"
+              className="h-9 w-9 rounded-xl text-[var(--helios-text-secondary)]"
             >
-              <Search className="h-4 w-4" />
+              <MagnifyingGlass className="h-[18px] w-[18px]" />
             </Button>
             <Button
               size="sm"
               onClick={() => openNewIdea('idea')}
-              className="h-9 gap-1 rounded-md bg-[var(--helios-accent)] px-2.5 text-[12.5px] font-medium text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)]"
+              className="h-9 gap-1 rounded-full bg-[var(--helios-accent)] px-3 text-[12.5px] font-medium text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus weight="bold" className="h-3.5 w-3.5" />
               <span>Idea</span>
             </Button>
           </div>

@@ -2,16 +2,18 @@ import { memo } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowUp,
-  CheckCircle2,
-  ExternalLink,
+  ArrowUpRight,
+  Clock,
+  DotsSixVertical,
+  DotsThree,
+  GitMerge,
   GitPullRequest,
-  GripVertical,
-  MoreHorizontal,
+  SealCheck,
+  Warning,
   XCircle,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import type { EvaluatedWorkItem, PlanningStage } from '@/domain/types';
 import { PLANNING_STAGES, STAGE_METADATA } from '@/domain/types';
 import { PriorityIndicator, shortRepoName } from '@/features/board/StageVisuals';
@@ -80,15 +82,35 @@ export const KanbanCard = memo(function KanbanCard({
   const isReadyToMerge = evaluation.status === 'ready';
   const isMerged = evaluation.status === 'merged';
 
-  const { verificationSummary } = evaluation;
-  const hasEvidence =
+  const { verificationSummary, evaluatedEvidence } = evaluation;
+  const totalEvidence =
     verificationSummary.passed +
-      verificationSummary.failed +
-      verificationSummary.pending +
-      verificationSummary.stale >
-    0;
-
+    verificationSummary.failed +
+    verificationSummary.pending +
+    verificationSummary.stale;
+  const hasEvidence = totalEvidence > 0;
+  const hasFooterSignal = Boolean(
+    pr || (showEvidenceSummary && (hasEvidence || evaluation.blockers.length > 0)),
+  );
   const canChangePlanning = pr?.state !== 'merged';
+
+  const microSegments = evaluatedEvidence.slice(0, 6);
+
+  const renderStatusIcon = () => {
+    if (hasCriticalBlocker) {
+      return <XCircle weight="fill" className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[var(--helios-danger)]" />;
+    }
+    if (hasWarningBlocker) {
+      return <Warning weight="fill" className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[var(--helios-warning)]" />;
+    }
+    if (isReadyToMerge) {
+      return <SealCheck weight="fill" className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[var(--helios-success)]" />;
+    }
+    if (isMerged) {
+      return <GitMerge weight="duotone" className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[var(--helios-merged)]" />;
+    }
+    return <Clock weight="regular" className="mt-[2px] h-3.5 w-3.5 shrink-0 text-[var(--helios-text-muted)]" />;
+  };
 
   const cardBody = (
     <article
@@ -97,184 +119,219 @@ export const KanbanCard = memo(function KanbanCard({
       data-testid={`kanban-card-${workItem.id}`}
       data-stage={evaluation.effectiveStage}
       className={cn(
-        'group relative rounded-lg border bg-[var(--helios-surface)] text-left transition-[border-color,background-color,box-shadow] duration-150',
-        density === 'compact' ? 'px-2.5 py-2' : 'px-3 py-2.5',
+        'group relative rounded-2xl border bg-[var(--helios-surface)] text-left transition-[border-color,background-color,box-shadow] duration-150',
+        density === 'compact' ? 'px-3 py-2.5' : 'px-3.5 py-3',
         isSelected
-          ? 'border-[var(--helios-accent)] ring-1 ring-[var(--helios-accent)]'
+          ? 'border-[var(--helios-accent-border)] ring-1 ring-[var(--helios-accent-ink)]/45'
           : 'border-[var(--helios-border)] hover:border-[var(--helios-border-strong)] hover:bg-[var(--helios-surface-hover)]',
         isOverlay
           ? 'cursor-grabbing shadow-[var(--shadow-drag)]'
           : 'shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]',
         isDragging && 'opacity-35',
-        // Restrained semantic left indicator ONLY for elevated operational states
-        hasCriticalBlocker && 'border-l-2 border-l-[var(--helios-danger)]',
-        hasWarningBlocker && 'border-l-2 border-l-[var(--helios-warning)]',
-        isReadyToMerge && 'border-l-2 border-l-[var(--helios-success)]',
-        isMerged && 'border-l-2 border-l-[var(--helios-merged)]',
       )}
     >
-      {/* Row 1: Title + Priority + Drag/Action Controls */}
-      <div className="flex items-start justify-between gap-2">
+      {/* Row 1: Quiet Meta + Priority (zero reserved dead space on desktop) */}
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
+          tabIndex={-1}
           onClick={(e) => onOpen(workItem.id, e.currentTarget)}
-          className="min-w-0 flex-1 text-left focus-visible:outline-none"
+          className="flex min-w-0 items-center gap-1.5 text-left font-mono text-[11px] text-[var(--helios-text-muted)]"
         >
-          <h3
-            className={cn(
-              'line-clamp-2 font-medium tracking-[-0.005em] text-[var(--helios-text-primary)]',
-              density === 'compact' ? 'text-[13px] leading-[17.5px]' : 'text-[13.5px] leading-[19px]',
-            )}
-          >
-            {workItem.title}
-          </h3>
+          <span className="shrink-0">{workItem.displayKey}</span>
+          <span aria-hidden="true" className="opacity-45">
+            ·
+          </span>
+          <span className="truncate">{shortRepoName(workItem.repoFullName)}</span>
         </button>
 
-        <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
+        <div className="flex shrink-0 items-center gap-1">
           <PriorityIndicator priority={workItem.priority} />
 
-          {!disableDrag && canChangePlanning && !isOverlay && (
-            <button
-              type="button"
-              {...attributes}
-              {...listeners}
-              aria-label={`Drag ${workItem.title}`}
-              className="hidden h-6 w-5 cursor-grab items-center justify-center rounded text-[var(--helios-text-muted)] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing md:inline-flex"
-            >
-              <GripVertical className="h-3.5 w-3.5" />
-            </button>
-          )}
-
+          {/* Hover-revealed drag & actions float cleanly on desktop so repo names never truncate */}
           {!isOverlay && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <div className="flex items-center gap-0.5 rounded-lg bg-[var(--helios-surface-hover)]/95 transition-opacity md:absolute md:top-2.5 md:right-2.5 md:px-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+              {!disableDrag && canChangePlanning && (
                 <button
                   type="button"
-                  aria-label={`Actions for ${workItem.title}`}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--helios-text-muted)] transition-colors hover:bg-[var(--helios-column)] hover:text-[var(--helios-text-primary)] md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                  {...attributes}
+                  {...listeners}
+                  aria-label={`Drag ${workItem.title}`}
+                  className="hidden h-6 w-5 cursor-grab items-center justify-center rounded-md text-[var(--helios-text-muted)] hover:bg-[var(--helios-column)] hover:text-[var(--helios-text-primary)] active:cursor-grabbing md:inline-flex"
                 >
-                  <MoreHorizontal className="h-3.5 w-3.5" />
+                  <DotsSixVertical weight="bold" className="h-3.5 w-3.5" />
                 </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onClick={() => onOpen(workItem.id)}>
-                  Open details
-                </DropdownMenuItem>
-                {pr && (
-                  <DropdownMenuItem asChild>
-                    <a href={pr.url} target="_blank" rel="noreferrer">
-                      <ExternalLink className="mr-2 h-3.5 w-3.5" />
-                      Open PR #{pr.number} on GitHub
-                    </a>
+              )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`Actions for ${workItem.title}`}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--helios-text-muted)] transition-colors hover:bg-[var(--helios-column)] hover:text-[var(--helios-text-primary)]"
+                  >
+                    <DotsThree weight="bold" className="h-4 w-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem onClick={() => onOpen(workItem.id)}>
+                    Open details
                   </DropdownMenuItem>
-                )}
-                {canChangePlanning && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuLabel className="text-[11px] text-[var(--helios-text-muted)]">
-                      Move planning stage
-                    </DropdownMenuLabel>
-                    {PLANNING_STAGES.map((stage) => (
-                      <DropdownMenuItem
-                        key={stage}
-                        disabled={workItem.planningStage === stage}
-                        onClick={() => onMoveStage(workItem.id, stage)}
-                      >
-                        Move to {STAGE_METADATA[stage].label}
+                  {pr && (
+                    <DropdownMenuItem asChild>
+                      <a href={pr.url} target="_blank" rel="noreferrer">
+                        <ArrowUpRight className="mr-2 h-3.5 w-3.5" />
+                        Open PR #{pr.number} on GitHub
+                      </a>
+                    </DropdownMenuItem>
+                  )}
+                  {canChangePlanning && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="text-[11px] text-[var(--helios-text-muted)]">
+                        Move planning stage
+                      </DropdownMenuLabel>
+                      {PLANNING_STAGES.map((stage) => (
+                        <DropdownMenuItem
+                          key={stage}
+                          disabled={workItem.planningStage === stage}
+                          onClick={() => onMoveStage(workItem.id, stage)}
+                        >
+                          Move to {STAGE_METADATA[stage].label}
+                        </DropdownMenuItem>
+                      ))}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => onReorder(workItem.id, 'up')}>
+                        <ArrowUp className="mr-2 h-3.5 w-3.5" />
+                        Move up in column
                       </DropdownMenuItem>
-                    ))}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onReorder(workItem.id, 'up')}>
-                      <ArrowUp className="mr-2 h-3.5 w-3.5" />
-                      Move up in column
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onReorder(workItem.id, 'down')}>
-                      <ArrowDown className="mr-2 h-3.5 w-3.5" />
-                      Move down in column
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                      <DropdownMenuItem onClick={() => onReorder(workItem.id, 'down')}>
+                        <ArrowDown className="mr-2 h-3.5 w-3.5" />
+                        Move down in column
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           )}
         </div>
       </div>
 
-      {/* Row 2: Monospace Repository & PR Reference */}
+      {/* Row 2: Crisp Title */}
+      <button
+        type="button"
+        onClick={(e) => onOpen(workItem.id, e.currentTarget)}
+        className="mt-1.5 block w-full text-left focus-visible:outline-none"
+      >
+        <h3
+          className={cn(
+            'line-clamp-2 font-medium tracking-[-0.012em] text-[var(--helios-text-primary)]',
+            density === 'compact' ? 'text-[13px] leading-[18px]' : 'text-[13.5px] leading-[19.5px]',
+          )}
+        >
+          {workItem.title}
+        </h3>
+      </button>
+
+      {/* Row 3: Next Decision (icon carries semantic signal, copy stays calm) */}
       <button
         type="button"
         tabIndex={-1}
         onClick={(e) => onOpen(workItem.id, e.currentTarget)}
-        className="mt-1.5 flex w-full flex-wrap items-center gap-1.5 text-left font-mono text-[11px] text-[var(--helios-text-muted)]"
+        className="mt-2 flex w-full items-start gap-2 text-left"
       >
-        <span>{shortRepoName(workItem.repoFullName)}</span>
-        <span aria-hidden="true">·</span>
-        {pr ? (
-          <span className="inline-flex items-center gap-1 text-[var(--helios-text-secondary)]">
-            <GitPullRequest className="h-3 w-3 shrink-0" />
-            PR #{pr.number}
-            {pr.isDraft && <span className="text-[var(--helios-text-muted)]">(Draft)</span>}
-          </span>
-        ) : (
-          <span>Local plan</span>
-        )}
+        {renderStatusIcon()}
+        <span
+          className={cn(
+            'min-w-0 flex-1 text-[12px] leading-[17px]',
+            hasCriticalBlocker || isReadyToMerge
+              ? 'text-[var(--helios-text-primary)]'
+              : 'text-[var(--helios-text-secondary)]',
+          )}
+        >
+          {evaluation.nextDecision}
+        </span>
       </button>
 
-      {/* Row 3: Hero Next-Decision Line */}
-      <button
-        type="button"
-        tabIndex={-1}
-        onClick={(e) => onOpen(workItem.id, e.currentTarget)}
-        className={cn(
-          'mt-2 block w-full text-left text-[12px] leading-[17px]',
-          hasCriticalBlocker
-            ? 'font-medium text-[var(--helios-danger)]'
-            : hasWarningBlocker
-              ? 'font-medium text-[var(--helios-warning)]'
-              : isReadyToMerge
-                ? 'font-medium text-[var(--helios-success)]'
-                : 'text-[var(--helios-text-secondary)]',
-        )}
-      >
-        {evaluation.nextDecision}
-      </button>
-
-      {/* Row 4: Compact Verification Summary (only shown when informative) */}
-      {showEvidenceSummary && (hasEvidence || evaluation.blockers.length > 0) && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--helios-border)] pt-2">
-          <div className="flex items-center gap-2 font-mono text-[11px]">
-            {verificationSummary.failed > 0 && (
-              <span className="inline-flex items-center gap-1 text-[var(--helios-danger)]">
-                <XCircle className="h-3 w-3" />
-                {verificationSummary.failed} failed
-              </span>
-            )}
-            {verificationSummary.stale > 0 && (
-              <span className="inline-flex items-center gap-1 text-[var(--helios-warning)]">
-                <AlertTriangle className="h-3 w-3" />
-                {verificationSummary.stale} stale
-              </span>
-            )}
-            {verificationSummary.passed > 0 && (
-              <span className="inline-flex items-center gap-1 text-[var(--helios-text-secondary)]">
-                <CheckCircle2 className="h-3 w-3 text-[var(--helios-success)]" />
-                {verificationSummary.passed}
-                {verificationSummary.requiredTotal > 0
-                  ? `/${verificationSummary.requiredTotal}`
-                  : ''}
-              </span>
-            )}
-            {!hasEvidence && evaluation.blockers.length > 0 && (
-              <span className="inline-flex items-center gap-1 text-[var(--helios-warning)]">
-                <AlertTriangle className="h-3 w-3" />
-                {evaluation.blockers.length} decision{evaluation.blockers.length > 1 ? 's' : ''}
-              </span>
+      {/* Row 4: Distilled Signal Row — rendered ONLY when PR or verification signal exists (no divider line, no "Local plan" filler) */}
+      {hasFooterSignal && (
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            {pr && (
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={(e) => onOpen(workItem.id, e.currentTarget)}
+                className="inline-flex items-center gap-1 rounded-full bg-[var(--helios-column)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--helios-text-secondary)]"
+              >
+                {pr.state === 'merged' ? (
+                  <GitMerge weight="duotone" className="h-3 w-3 shrink-0 text-[var(--helios-merged)]" />
+                ) : (
+                  <GitPullRequest
+                    weight="duotone"
+                    className={cn(
+                      'h-3 w-3 shrink-0',
+                      pr.isDraft ? 'text-[var(--helios-text-muted)]' : 'text-[var(--helios-accent-ink)]',
+                    )}
+                  />
+                )}
+                <span>#{pr.number}</span>
+                {pr.isDraft && <span className="font-sans text-[10px] text-[var(--helios-text-muted)]">Draft</span>}
+              </button>
             )}
           </div>
 
-          <span className="font-mono text-[10.5px] text-[var(--helios-text-muted)]">
-            {workItem.displayKey}
-          </span>
+          {showEvidenceSummary && (hasEvidence || evaluation.blockers.length > 0) && (
+            <div className="flex shrink-0 items-center gap-2">
+              {microSegments.length > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="flex items-center gap-[3px]"
+                  title={`${verificationSummary.passed} passed · ${verificationSummary.failed} failed · ${verificationSummary.stale} stale`}
+                >
+                  {microSegments.map((rec) => (
+                    <span
+                      key={rec.id}
+                      className={cn(
+                        'h-1.5 w-2.5 rounded-full',
+                        rec.status === 'passed'
+                          ? 'bg-[var(--helios-success)]'
+                          : rec.status === 'failed' || rec.status === 'blocked'
+                            ? 'bg-[var(--helios-danger)]'
+                            : rec.status === 'stale'
+                              ? 'bg-[var(--helios-warning)]'
+                              : 'bg-[var(--helios-border-strong)]',
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <span className="font-mono text-[11px] font-medium">
+                {verificationSummary.failed > 0 ? (
+                  <span className="text-[var(--helios-danger)]">
+                    {verificationSummary.failed} failed
+                  </span>
+                ) : verificationSummary.stale > 0 ? (
+                  <span className="text-[var(--helios-warning)]">
+                    {verificationSummary.stale} stale
+                  </span>
+                ) : hasEvidence ? (
+                  <span className="text-[var(--helios-text-secondary)]">
+                    {verificationSummary.passed}
+                    {verificationSummary.requiredTotal > 0
+                      ? `/${verificationSummary.requiredTotal}`
+                      : ''}
+                  </span>
+                ) : (
+                  <span className="text-[var(--helios-warning)]">
+                    {evaluation.blockers.length} decision{evaluation.blockers.length > 1 ? 's' : ''}
+                  </span>
+                )}
+              </span>
+            </div>
+          )}
         </div>
       )}
     </article>

@@ -27,7 +27,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'motion-dnd': ['motion', '@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
-          'ui-vendor': ['lucide-react', 'cmdk', 'sonner', '@tanstack/react-query', 'zustand', 'zod'],
+          'ui-vendor': ['@phosphor-icons/react', 'cmdk', 'sonner', '@tanstack/react-query', 'zustand', 'zod'],
         },
       },
     },

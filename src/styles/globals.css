@@ -4,43 +4,47 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Helios Board — Light Theme Tokens (Warm Alabaster Graphite) */
-  --helios-canvas: #f6f6f3;
-  --helios-sidebar: #efefe9;
-  --helios-column: #ebebe5;
+  /* Helios Board — ChatGPT Studio Light Theme + Deep Cobalt Accent */
+  --helios-canvas: #ffffff;
+  --helios-sidebar: #f9f9f9;
+  --helios-column: #f4f4f4;
   --helios-surface: #ffffff;
-  --helios-surface-hover: #faf9f6;
+  --helios-surface-hover: #f7f7f8;
   --helios-elevated: #ffffff;
-  --helios-border: #dfdfd8;
-  --helios-border-strong: #c6c6bd;
-  --helios-text-primary: #14161a;
-  --helios-text-secondary: #4a505c;
-  --helios-text-muted: #5d6472;
+  --helios-border: rgba(13, 13, 13, 0.08);
+  --helios-border-strong: rgba(13, 13, 13, 0.16);
+  --helios-text-primary: #0d0d0d;
+  --helios-text-secondary: #4a4a4a;
+  --helios-text-muted: #686868;
 
-  --helios-accent: #b45309;
-  --helios-accent-hover: #9a4508;
+  /* Deep Cobalt / Navy Blue Accent */
+  --helios-accent: #1e3a8a;
+  --helios-accent-hover: #172554;
   --helios-accent-foreground: #ffffff;
-  --helios-accent-muted: rgba(180, 83, 9, 0.11);
+  --helios-accent-ink: #1d4ed8;
+  --helios-accent-muted: rgba(30, 58, 138, 0.08);
+  --helios-accent-border: rgba(29, 78, 216, 0.28);
 
-  --helios-success: #15803d;
-  --helios-success-bg: rgba(21, 128, 61, 0.1);
+  /* Semantic Status Tokens (WCAG 2.2 AA calibrated) */
+  --helios-success: #0f766e;
+  --helios-success-bg: rgba(15, 118, 110, 0.09);
   --helios-danger: #b91c1c;
-  --helios-danger-bg: rgba(185, 28, 28, 0.1);
+  --helios-danger-bg: rgba(185, 28, 28, 0.08);
   --helios-warning: #a16207;
-  --helios-warning-bg: rgba(161, 98, 7, 0.11);
+  --helios-warning-bg: rgba(161, 98, 7, 0.09);
   --helios-info: #1d4ed8;
-  --helios-info-bg: rgba(29, 78, 216, 0.1);
-  --helios-merged: #7e22ce;
-  --helios-merged-bg: rgba(126, 34, 206, 0.1);
-  --helios-unknown: #525866;
-  --helios-unknown-bg: rgba(82, 88, 102, 0.1);
+  --helios-info-bg: rgba(29, 78, 216, 0.09);
+  --helios-merged: #6d28d9;
+  --helios-merged-bg: rgba(109, 40, 217, 0.09);
+  --helios-unknown: #5c5c5c;
+  --helios-unknown-bg: rgba(92, 92, 92, 0.09);
 
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-card-hover: 0 3px 8px -2px rgba(16, 24, 40, 0.09);
-  --shadow-drag: 0 16px 32px -8px rgba(16, 24, 40, 0.22), 0 0 0 1px var(--helios-accent);
-  --shadow-popover: 0 12px 28px -8px rgba(15, 23, 42, 0.14);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(13, 13, 13, 0.05);
+  --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-drag: 0 20px 40px -12px rgba(0, 0, 0, 0.2), 0 0 0 1.5px var(--helios-accent-ink);
+  --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(13, 13, 13, 0.06);
 
-  /* shadcn/ui semantic bindings mapped to Helios tokens */
+  /* shadcn/ui semantic bindings */
   --background: var(--helios-canvas);
   --foreground: var(--helios-text-primary);
   --card: var(--helios-surface);
@@ -53,23 +57,23 @@
   --secondary-foreground: var(--helios-text-primary);
   --muted: var(--helios-column);
   --muted-foreground: var(--helios-text-muted);
-  --accent: var(--helios-surface-hover);
+  --accent: rgba(13, 13, 13, 0.05);
   --accent-foreground: var(--helios-text-primary);
   --destructive: var(--helios-danger);
   --destructive-foreground: #ffffff;
   --border: var(--helios-border);
   --input: var(--helios-border-strong);
-  --ring: var(--helios-accent);
-  --radius: 0.5rem;
+  --ring: var(--helios-accent-ink);
+  --radius: 0.75rem;
 
   --sidebar: var(--helios-sidebar);
   --sidebar-foreground: var(--helios-text-primary);
   --sidebar-primary: var(--helios-accent);
   --sidebar-primary-foreground: var(--helios-accent-foreground);
-  --sidebar-accent: rgba(20, 22, 26, 0.06);
+  --sidebar-accent: rgba(13, 13, 13, 0.06);
   --sidebar-accent-foreground: var(--helios-text-primary);
   --sidebar-border: var(--helios-border);
-  --sidebar-ring: var(--helios-accent);
+  --sidebar-ring: var(--helios-accent-ink);
 
   --duration-fast: 140ms;
   --duration-normal: 200ms;
@@ -78,47 +82,52 @@
 }
 
 .dark {
-  /* Helios Board — Dark Theme Tokens (Graphite & Charcoal + Warm Helios Accent) */
-  --helios-canvas: #0c0d10;
-  --helios-sidebar: #111317;
-  --helios-column: #13151a;
-  --helios-surface: #181b21;
-  --helios-surface-hover: #1e222a;
-  --helios-elevated: #21252e;
-  --helios-border: #252932;
-  --helios-border-strong: #353a47;
-  --helios-text-primary: #f2f4f7;
-  --helios-text-secondary: #a0a7b5;
-  --helios-text-muted: #727a8a;
+  /* Helios Board — ChatGPT Matte Charcoal Dark Theme + Deep Cobalt Accent */
+  --helios-canvas: #212121;
+  --helios-sidebar: #171717;
+  --helios-column: #1b1b1b;
+  --helios-surface: #2a2a2a;
+  --helios-surface-hover: #323232;
+  --helios-elevated: #2f2f2f;
+  --helios-border: rgba(255, 255, 255, 0.08);
+  --helios-border-strong: rgba(255, 255, 255, 0.15);
+  --helios-text-primary: #ececec;
+  --helios-text-secondary: #b4b4b4;
+  --helios-text-muted: #989898;
 
-  --helios-accent: #e59524;
-  --helios-accent-hover: #f0a437;
-  --helios-accent-foreground: #140d02;
-  --helios-accent-muted: rgba(229, 149, 36, 0.14);
+  /* Deep Dark Blue Accent */
+  --helios-accent: #1e40af;
+  --helios-accent-hover: #1d4ed8;
+  --helios-accent-foreground: #ffffff;
+  --helios-accent-ink: #60a5fa;
+  --helios-accent-muted: rgba(30, 64, 175, 0.24);
+  --helios-accent-border: rgba(96, 165, 250, 0.34);
 
+  /* Semantic Status Tokens (Restrained & Accessible on #212121 / #2A2A2A) */
   --helios-success: #34d399;
-  --helios-success-bg: rgba(52, 211, 153, 0.12);
+  --helios-success-bg: rgba(16, 185, 129, 0.13);
   --helios-danger: #f87171;
-  --helios-danger-bg: rgba(248, 113, 113, 0.14);
+  --helios-danger-bg: rgba(239, 68, 68, 0.14);
   --helios-warning: #fbbf24;
-  --helios-warning-bg: rgba(251, 191, 36, 0.13);
+  --helios-warning-bg: rgba(245, 158, 11, 0.13);
   --helios-info: #60a5fa;
-  --helios-info-bg: rgba(96, 165, 250, 0.13);
-  --helios-merged: #c084fc;
-  --helios-merged-bg: rgba(192, 132, 252, 0.13);
-  --helios-unknown: #949cae;
-  --helios-unknown-bg: rgba(148, 156, 174, 0.12);
+  --helios-info-bg: rgba(59, 130, 246, 0.16);
+  --helios-merged: #a78bfa;
+  --helios-merged-bg: rgba(139, 92, 246, 0.15);
+  --helios-unknown: #9c9c9c;
+  --helios-unknown-bg: rgba(156, 156, 156, 0.14);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-card-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.42);
-  --shadow-drag: 0 18px 36px -8px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--helios-accent);
-  --shadow-popover: 0 14px 32px -8px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-card-hover: 0 8px 20px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-drag: 0 22px 44px -10px rgba(0, 0, 0, 0.65), 0 0 0 1.5px var(--helios-accent-ink);
+  --shadow-popover: 0 16px 38px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.07);
 
-  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --accent: rgba(255, 255, 255, 0.07);
+  --sidebar-accent: #2a2a2a;
 }
 
 @theme inline {
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -147,9 +156,10 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
@@ -165,11 +175,22 @@
     color: var(--helios-text-primary);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--helios-accent-ink);
   }
 
   body {
     margin: 0;
     overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--helios-accent-muted);
+    color: var(--helios-text-primary);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   button:not(:disabled),
@@ -179,15 +200,15 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--helios-accent);
+    outline: 2px solid var(--helios-accent-ink);
     outline-offset: 2px;
   }
 }
 
-/* Subtle custom scrollbars */
+/* Whisper-quiet custom scrollbars matching ChatGPT matte neutral surfaces */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {

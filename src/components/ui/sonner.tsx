@@ -12,7 +12,7 @@ export function Toaster(props: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            'group toast bg-[var(--helios-elevated)] text-[var(--helios-text-primary)] border border-[var(--helios-border-strong)] shadow-[var(--shadow-popover)] rounded-lg text-[13px]',
+            'group toast bg-[var(--helios-elevated)] text-[var(--helios-text-primary)] border border-[var(--helios-border-strong)] shadow-[var(--shadow-popover)] rounded-2xl text-[13px]',
           description: 'text-[var(--helios-text-secondary)] text-[12px]',
           actionButton:
             'bg-[var(--helios-accent)] text-[var(--helios-accent-foreground)] font-medium',

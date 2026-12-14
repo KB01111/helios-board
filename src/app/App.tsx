@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
+import { IconContext } from '@phosphor-icons/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { AppShell } from '@/components/layout/AppShell';
@@ -24,7 +25,8 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
-        <TooltipProvider delayDuration={250}>
+        <IconContext.Provider value={{ size: 16, weight: 'regular', mirrored: false }}>
+          <TooltipProvider delayDuration={250}>
           <BrowserRouter>
             <AppShell>
               <Routes>
@@ -42,6 +44,7 @@ export function App() {
             <Toaster />
           </BrowserRouter>
         </TooltipProvider>
+        </IconContext.Provider>
       </MotionConfig>
     </QueryClientProvider>
   );

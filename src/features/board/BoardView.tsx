@@ -14,7 +14,7 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { AnimatePresence } from 'motion/react';
-import { Lock, Plus, ShieldCheck } from 'lucide-react';
+import { LockSimple, Plus, SealCheck } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import {
   LIFECYCLE_STAGES,
@@ -71,22 +71,22 @@ function StageColumn({
       aria-label={`${meta.label} stage (${items.length})`}
       data-testid={`stage-column-${stage}`}
       className={cn(
-        'flex h-full w-[248px] shrink-0 flex-col rounded-xl border transition-colors duration-150 lg:w-[252px] xl:w-[258px]',
+        'flex h-full w-[268px] shrink-0 flex-col rounded-2xl border transition-colors duration-150 lg:w-[272px] 2xl:w-[266px]',
         isOver
           ? isEvidenceLocked
-            ? 'border-[var(--helios-warning)] bg-[var(--helios-warning-bg)]'
-            : 'border-[var(--helios-accent)] bg-[var(--helios-accent-muted)]'
-          : 'border-[var(--helios-border)] bg-[var(--helios-column)]',
+            ? 'border-[var(--helios-warning)]/50 bg-[var(--helios-warning-bg)]'
+            : 'border-[var(--helios-accent-border)] bg-[var(--helios-accent-muted)]'
+          : 'border-transparent bg-[var(--helios-column)]',
       )}
     >
-      {/* Column Header */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-2 px-3">
+      {/* Clean Airy Column Header */}
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3.5">
         <div className="flex min-w-0 items-center gap-2">
           <StageIcon stage={stage} />
-          <h2 className="truncate text-[12.5px] font-semibold tracking-[-0.01em] text-[var(--helios-text-primary)]">
+          <h2 className="truncate text-[13px] font-semibold tracking-[-0.012em] text-[var(--helios-text-primary)]">
             {meta.label}
           </h2>
-          <span className="rounded px-1.5 py-0.5 font-mono text-[11px] text-[var(--helios-text-muted)]">
+          <span className="font-mono text-[11.5px] text-[var(--helios-text-muted)]">
             {items.length}
           </span>
         </div>
@@ -98,9 +98,9 @@ function StageColumn({
                 <span
                   tabIndex={0}
                   aria-label={`${meta.label} is controlled by verification evidence`}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--helios-text-muted)]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--helios-text-muted)]"
                 >
-                  <Lock className="h-3 w-3" />
+                  <LockSimple className="h-3.5 w-3.5" />
                 </span>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-56 text-[11.5px]">
@@ -114,9 +114,9 @@ function StageColumn({
                   type="button"
                   onClick={() => onQuickCreate(stage)}
                   aria-label={`Add work item to ${meta.label}`}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--helios-text-muted)] transition-colors hover:bg-[var(--helios-surface)] hover:text-[var(--helios-text-primary)]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--helios-text-muted)] transition-colors hover:bg-[var(--helios-surface)] hover:text-[var(--helios-text-primary)]"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus weight="bold" className="h-3.5 w-3.5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">Add to {meta.label}</TooltipContent>
@@ -130,10 +130,10 @@ function StageColumn({
         items={items.map((entry) => entry.workItem.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-2.5 pb-3.5">
           {items.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-[var(--helios-border)] px-4 py-8 text-center">
-              <p className="text-[12px] text-[var(--helios-text-muted)]">
+            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--helios-border-strong)] px-4 py-8 text-center">
+              <p className="text-[12px] leading-[17px] text-[var(--helios-text-muted)]">
                 {isEvidenceLocked
                   ? stage === 'ready_for_merge'
                     ? 'Items move here automatically when all required verification passes.'
@@ -272,14 +272,14 @@ export function BoardView() {
 
       {/* Filtered Empty Banner */}
       {totalCount > 0 && filteredCount === 0 && (
-        <div className="m-4 flex flex-col items-center justify-center rounded-xl border border-[var(--helios-border)] bg-[var(--helios-surface)] px-6 py-12 text-center">
-          <p className="text-[14px] font-medium text-[var(--helios-text-primary)]">
+        <div className="m-5 flex flex-col items-center justify-center rounded-2xl border border-[var(--helios-border)] bg-[var(--helios-surface)] px-6 py-12 text-center">
+          <p className="text-[14.5px] font-medium text-[var(--helios-text-primary)]">
             No work items match the current filters
           </p>
-          <p className="mt-1 text-[12.5px] text-[var(--helios-text-secondary)]">
+          <p className="mt-1 text-[13px] text-[var(--helios-text-secondary)]">
             Clear your search or filter selections to view all {totalCount} tracked items.
           </p>
-          <Button variant="outline" size="sm" onClick={resetFilters} className="mt-4">
+          <Button variant="outline" size="sm" onClick={resetFilters} className="mt-4 rounded-full px-4">
             Reset filters
           </Button>
         </div>
@@ -287,7 +287,7 @@ export function BoardView() {
 
       {/* Desktop & Tablet Kanban Canvas (>= md) */}
       {!(totalCount > 0 && filteredCount === 0) && isDesktop && (
-        <div className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden p-3 md:p-4">
+        <div className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden p-3.5 md:p-4">
           <DndContext
             sensors={sensors}
             collisionDetection={closestCorners}
@@ -313,7 +313,7 @@ export function BoardView() {
 
             <DragOverlay dropAnimation={null}>
               {activeDragItem ? (
-                <div className="w-[276px]">
+                <div className="w-[272px]">
                   <KanbanCard
                     item={activeDragItem}
                     density={density}
@@ -337,7 +337,7 @@ export function BoardView() {
           <div
             role="tablist"
             aria-label="Lifecycle stages"
-            className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-[var(--helios-border)] bg-[var(--helios-canvas)] px-3 py-2"
+            className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-[var(--helios-border)] bg-[var(--helios-canvas)] px-3 py-2.5"
           >
             {LIFECYCLE_STAGES.map((stage) => {
               const count = columns[stage].length;
@@ -353,9 +353,9 @@ export function BoardView() {
                   aria-selected={selected}
                   onClick={() => setMobileStage(stage)}
                   className={cn(
-                    'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium transition-colors',
+                    'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors',
                     selected
-                      ? 'border-[var(--helios-accent)] bg-[var(--helios-accent-muted)] text-[var(--helios-text-primary)]'
+                      ? 'border-[var(--helios-accent-border)] bg-[var(--helios-accent-muted)] text-[var(--helios-text-primary)]'
                       : 'border-[var(--helios-border)] bg-[var(--helios-surface)] text-[var(--helios-text-secondary)]',
                   )}
                 >
@@ -370,16 +370,16 @@ export function BoardView() {
           </div>
 
           {/* Mobile Stage Info + Vertical Card List */}
-          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3 pt-3 pb-20">
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3.5 pt-3 pb-20">
             <div className="flex items-center justify-between text-[12px] text-[var(--helios-text-muted)]">
               <span>{STAGE_METADATA[mobileStage].description}</span>
               {STAGE_METADATA[mobileStage].evidenceControlled && (
-                <ShieldCheck className="ml-2 h-4 w-4 shrink-0 text-[var(--helios-success)]" />
+                <SealCheck weight="duotone" className="ml-2 h-4 w-4 shrink-0 text-[var(--helios-success)]" />
               )}
             </div>
 
             {mobileItems.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--helios-border)] bg-[var(--helios-surface)] px-4 py-10 text-center">
+              <div className="rounded-2xl border border-dashed border-[var(--helios-border-strong)] bg-[var(--helios-surface)] px-4 py-10 text-center">
                 <p className="text-[13px] font-medium text-[var(--helios-text-secondary)]">
                   No items in {STAGE_METADATA[mobileStage].label}
                 </p>
@@ -387,9 +387,9 @@ export function BoardView() {
                   <Button
                     size="sm"
                     onClick={() => openNewIdea(mobileStage)}
-                    className="mt-3 h-9 bg-[var(--helios-accent)] text-[var(--helios-accent-foreground)]"
+                    className="mt-3 h-9 rounded-full bg-[var(--helios-accent)] px-4 text-[var(--helios-accent-foreground)] hover:bg-[var(--helios-accent-hover)]"
                   >
-                    <Plus className="mr-1.5 h-4 w-4" />
+                    <Plus weight="bold" className="mr-1.5 h-3.5 w-3.5" />
                     Capture Idea
                   </Button>
                 )}
