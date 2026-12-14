@@ -8,6 +8,7 @@ import {
 } from './githubAdapter';
 
 const PORT = Number.parseInt(process.env.PORT ?? '8787', 10) || 8787;
+const HOST = process.env.HOST ?? '127.0.0.1';
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
 const adapter = new ReadOnlyGitHubAdapter({
@@ -55,8 +56,8 @@ const server = http.createServer(async (req, res) => {
   serveStatic(reqUrl, res);
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, HOST, () => {
   console.log(
-    `[Helios Board] Server listening on http://127.0.0.1:${PORT} (GitHub configured: ${adapter.isConfigured()})`,
+    `[Helios Board] Server listening on http://${HOST}:${PORT} (GitHub configured: ${adapter.isConfigured()})`,
   );
 });
