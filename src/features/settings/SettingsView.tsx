@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { AgentCloudSettings } from '@/features/agent-cloud/AgentCloudPanel';
 
 export function SettingsView() {
   const theme = useWorkspaceStore((s) => s.theme);
@@ -306,6 +307,8 @@ export function SettingsView() {
             </div>
           </section>
 
+          <AgentCloudSettings />
+
           {/* Platform Capability Boundaries */}
           <section className="space-y-4 pt-8">
             <div>
@@ -328,9 +331,9 @@ export function SettingsView() {
                   state: githubStatus?.authenticated ? 'Connected' : 'Unconfigured',
                 },
                 {
-                  name: 'Helios Agent Cloud (OpenAI Symphony)',
-                  detail: 'Scheduling, workspace leases, multi-agent orchestration',
-                  state: 'Contract prepared',
+                  name: 'Helios Agent Cloud',
+                  detail: 'Opt-in durable coding queue via Agent Cloud, with one Board-owned slot',
+                  state: 'Optional',
                 },
                 {
                   name: 'Helios PR Agent',

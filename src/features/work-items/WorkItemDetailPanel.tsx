@@ -49,6 +49,7 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { AgentCloudPanel } from '@/features/agent-cloud/AgentCloudPanel';
 
 interface WorkItemDetailPanelProps {
   workItemId: string;
@@ -410,6 +411,8 @@ export function WorkItemDetailPanel({ workItemId, onClose }: WorkItemDetailPanel
                       />
                     </div>
                   </div>
+
+                  <AgentCloudPanel key={entry.workItem.id} item={entry.workItem} project={entry.project} />
 
                   {/* Active Blockers */}
                   {entry.evaluation.blockers.length > 0 && (

@@ -33,6 +33,19 @@ describe('ReadOnlyGitHubAdapter security and fixture integration', () => {
     expect(pullsRes.status).toBe(401);
   });
 
+  it('uses the verified repository default branch instead of assuming main', async () => {
+    const fetchMock = vi.fn(async (url: string) => url.endsWith('/helios-board')
+      ? jsonResponse({ full_name: 'helios-labs/helios-board', default_branch: 'master' })
+      : jsonResponse({ message: 'Not Found' }, 404));
+    const res = await createAdapter(fetchMock as unknown as typeof fetch).handleRequest('GET', '/api/github/repos', 'Bearer session-secret-123');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ repositories: [
+      { repoFullName: 'helios-labs/helios-board', defaultBaseBranch: 'master' },
+      { repoFullName: 'helios-labs/helios-desktop', defaultBaseBranch: '' },
+    ] });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('rejects unauthorized repositories outside the allowlist with 403', async () => {
     const fetchSpy = vi.fn();
     const adapter = createAdapter(fetchSpy as unknown as typeof fetch);

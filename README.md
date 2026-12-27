@@ -97,7 +97,26 @@ All GitHub credentials stay strictly server-side. Never expose tokens in `VITE_*
 - **Commit statuses:** Read-only
 - **Contents:** Read-only *(optional, only if reading repository policy metadata)*
 
-No write, push, review submission, or merge endpoints exist. GitHub remains the sole merge authority.
+The GitHub adapter has no write, push, review submission, or merge endpoints. The optional coding queue below delegates a separately authorized task to Agent Cloud; GitHub remains the sole merge authority.
+
+---
+
+## Agent Cloud coding queue (opt-in)
+
+Board owns intent and criteria. Agent Cloud owns workspace provisioning, coding harness, model credentials and turn execution. A Ready card remains local planning until you explicitly **Queue coding run → Confirm queue** in its detail panel. The saved task snapshot is then queued on the server, not in browser storage. The dispatcher waits for its one local slot, checks the authenticated Cloud readiness and owner workspace inventory, allocates a small Upstash Box, and submits a turn with its durable job ID as idempotency key. Settings shows the queue even when a card is closed or deleted. Queue status is not evidence; review and link the actual PR separately. No auto-merge, direct GitHub write API, or live demo calls are added.
+
+### Prerequisites and free-only policy
+
+1. Run the existing Agent Cloud **orchestrator**, not its separate Handoff Bridge. The API contract is [KB01111/helios-agent-cloud at 773e472](https://github.com/KB01111/helios-agent-cloud/tree/773e4723d8ecf7bfc0d63e72bac1d4b001f14c8e): `/readyz`, `/v1/workspaces`, and workspace-scoped `/turns` endpoints. Configure its Upstash default, real Box credentials, `SANDBOX_INIT_SCRIPT_PATH` for repository bootstrap, and an installed supported coding harness with a dedicated, restricted model API key. GitHub credentials used by the coding harness must be separate, scoped to approved repositories and protected branches; Board's GitHub adapter remains read-only. A task instruction is not an enforced GitHub permission boundary.
+2. [Upstash Box Free](https://upstash.com/pricing/box) currently advertises 5 active CPU-hours/month in total and 10 concurrent boxes (not 5 hours per box). Model inference is separate BYOK usage. A free-tier plan and hard model spending limit must be confirmed by the operator. [Vercel Sandbox Hobby](https://vercel.com/docs/sandbox/pricing) is a future alternative with its own limits. Dokploy's [sandbox API](https://docs.dokploy.com/docs/api/sandbox) has no Agent Cloud driver in the checked revision; the existing Dokploy compose hosts the orchestrator, not a coding sandbox driver. This PR implements Upstash only, no automatic paid/fallback route.
+3. Set `HELIOS_AGENT_CLOUD_URL` to the fixed trusted HTTPS origin and `HELIOS_AGENT_CLOUD_TOKEN` to a dedicated owner-scoped server credential, distinct from `HELIOS_API_AUTH_TOKEN`. `HELIOS_ALLOWED_REPOS` is mandatory. Store `HELIOS_AGENT_CLOUD_STATE_FILE` in an existing private persistent directory outside the repository and static assets (mode 0700 recommended). It contains task intents; keep it private and persistent. Start one Board server per queue file. The dispatcher takes an exclusive `.lock`; if a process crashes, verify it is stopped and reconcile existing labeled Cloud workspaces before manually removing only the stale lock. Do not delete the queue state. Changing the Cloud credential or connection configuration requires explicit operator reconciliation; the queue is bound to the configured connection. Set `HELIOS_AGENT_CLOUD_AGENT_KIND` to `codex` (default), `claude-code` or `opencode` according to the preconfigured Cloud model. Board never accepts a caller-selected harness, endpoint, model key or arbitrary sandbox configuration.
+4. Confirm the account-level free-only policy and set **both** `HELIOS_AGENT_CLOUD_ENABLED=true` and `HELIOS_AGENT_CLOUD_FREE_ONLY=true` on the Board server. The default local allocation limit is three per UTC month; this is not CPU-time or model-token billing enforcement. Use downstream hard quotas; do not enable on an account with automatic paid overage. Export `.env` variables into the server process (or use `node --env-file=.env --import tsx server/index.ts`) and authenticate the Board session in Live Settings. The actual GitHub default branch must still match the queued snapshot at allocation. A local Ready card can be queued when the slot is busy, but the dispatcher waits for capacity and persists the intent before allocation.
+
+### Lifecycle and limits
+
+The dispatcher uses a single durable local queue, not a distributed provider lease. Cloud `/readyz` indicates credentials/configuration, not an actual remaining free quota, and owner workspace inventory is only a conservative occupancy signal. Capacity is shared safely only for this single Board process and owner account; other Cloud clients require a future atomic admission/lease API. No claims are made about global provider availability. Ambiguous workspace creation is reconciled with its unique label and never blindly recreated; turns use a stable idempotency key. A blocked job holds the local slot until reconciliation. Terminal runs are paused rather than destroyed, preserving unpushed changes; manually inspect the results and release the sandbox in Cloud when safe. The dispatcher stops admitting work when three Board sandboxes are retained. The requested five-minute sandbox timeout is not a verified hard Upstash runtime cap. The local queue is not an independent PR review or sandbox-verification report. An interrupted or unverified run must not become Ready for Merge.
+
+Use the Agent Cloud control plane to resolve actual pending approvals and inspect remote runs. Each work-item ID is dispatched once; create a new Ready item for intentional reruns. Cancellation in Board applies only before allocation; allocated jobs require Cloud-side operation. Model API keys, Cloud bearer and GitHub coding credentials are never sent to or stored in the Board browser. A sandbox receives only the explicitly selected host-side credential references required for its chosen coding harness. A dedicated restricted key is essential because code in the sandbox can access credentials provisioned there. Production deployment, live credential configuration, and actual provider billing or agent execution must be verified by the operator; no live provider call is required for the local tests.
 
 ---
 
@@ -129,6 +148,7 @@ src/
   store/                 # Zustand workspace store
 server/
   githubAdapter.ts       # Minimal authenticated read-only GitHub adapter (Node HTTP)
+  agentCloud.ts          # Authenticated durable coding queue and Upstash dispatch via Agent Cloud
   index.ts               # Production static + /api server
 design-system/
   MASTER.md              # Global design system tokens, typography, motion, accessibility

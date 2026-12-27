@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { CloudJob } from '@/integrations/agent-cloud/client';
 
 export type WorkspaceMode = 'demo' | 'live';
 
@@ -244,6 +245,7 @@ export interface EvaluatedWorkItem {
   project: Project | undefined;
   pr: LinkedPullRequest | null;
   evaluation: ReadinessEvaluation;
+  cloudJob?: CloudJob;
 }
 
 export type AttentionUrgencyGroup = 'blocking' | 'decision_required' | 'lifecycle_sync';

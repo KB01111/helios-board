@@ -352,7 +352,7 @@ export const useWorkspaceStore = create<WorkspaceStoreState>((set, get) => {
         priority: input.priority,
         planningStage: linkedPr ? 'verifying' : input.planningStage,
         order: 0,
-        agentExecutionState: input.planningStage === 'ready' ? 'queued' : 'idle',
+        agentExecutionState: mode === 'demo' && input.planningStage === 'ready' ? 'queued' : 'idle',
         linkedPrId: linkedPr?.id ?? null,
         acceptanceCriteria: input.acceptanceCriteria.map((text, idx) => ({
           id: `ac_${randomSuffix}_${idx}`,

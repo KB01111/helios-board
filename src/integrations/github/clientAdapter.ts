@@ -25,16 +25,29 @@ export class GitHubApiError extends Error {
  */
 export class BrowserGitHubClientAdapter implements GitHubIntegrationAdapter {
   private sessionBearer: string | null = null;
+  private sessionRevision = 0;
+  private sessionListeners = new Set<() => void>();
+
+  public subscribeSession = (listener: () => void): (() => void) => {
+    this.sessionListeners.add(listener);
+    return () => this.sessionListeners.delete(listener);
+  };
+
+  public getSessionRevision = (): number => this.sessionRevision;
 
   public setInMemorySessionToken(token: string | null): void {
-    this.sessionBearer = token?.trim() || null;
+    const next = token?.trim() || null;
+    if (next === this.sessionBearer) return;
+    this.sessionBearer = next;
+    this.sessionRevision += 1;
+    this.sessionListeners.forEach((listener) => listener());
   }
 
   public hasSessionToken(): boolean {
     return Boolean(this.sessionBearer);
   }
 
-  private getHeaders(): HeadersInit {
+  public getSessionHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
       Accept: 'application/json',
     };
@@ -48,7 +61,7 @@ export class BrowserGitHubClientAdapter implements GitHubIntegrationAdapter {
     const res = await fetch(url, {
       ...init,
       headers: {
-        ...this.getHeaders(),
+        ...this.getSessionHeaders(),
         ...(init?.headers ?? {}),
       },
     });
@@ -135,7 +148,7 @@ export class BrowserGitHubClientAdapter implements GitHubIntegrationAdapter {
   }
 
   public async logout(): Promise<void> {
-    this.sessionBearer = null;
+    this.setInMemorySessionToken(null);
     try {
       await fetch('/api/github/logout', { method: 'POST' });
     } catch {
