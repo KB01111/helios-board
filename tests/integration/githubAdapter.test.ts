@@ -1,5 +1,6 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it, vi } from 'vitest';
-import { ReadOnlyGitHubAdapter } from '../../server/githubAdapter';
+import { ReadOnlyGitHubAdapter, writeNodeAdapterResponse } from '../../server/githubAdapter';
 
 function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
@@ -44,6 +45,28 @@ describe('ReadOnlyGitHubAdapter security and fixture integration', () => {
       { repoFullName: 'helios-labs/helios-desktop', defaultBaseBranch: '' },
     ] });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns a controlled HTTP error when the GitHub request times out', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(new DOMException('Private upstream details', 'TimeoutError'));
+    const req = {
+      method: 'GET',
+      url: '/api/github/repos/helios-labs/helios-board/pulls',
+      headers: { authorization: 'Bearer session-secret-123' },
+    } as IncomingMessage;
+    const res = { writeHead: vi.fn(), end: vi.fn() };
+
+    await writeNodeAdapterResponse(req, res as unknown as ServerResponse, createAdapter(fetchMock));
+
+    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      signal: expect.any(AbortSignal),
+      redirect: 'error',
+    }));
+    expect(res.writeHead).toHaveBeenCalledWith(502, expect.objectContaining({ 'Cache-Control': 'no-store' }));
+    expect(res.end).toHaveBeenCalledWith(JSON.stringify({
+      error: 'github_api_error',
+      message: 'GitHub API request could not be completed.',
+    }));
   });
 
   it('rejects unauthorized repositories outside the allowlist with 403', async () => {

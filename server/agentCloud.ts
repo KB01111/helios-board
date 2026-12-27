@@ -8,7 +8,13 @@ import { parseAllowedRepos } from './githubAdapter';
 const states = ['queued', 'allocating', 'running', 'awaiting_approval', 'completed', 'failed', 'cancelled', 'blocked'] as const;
 const agents = ['codex', 'claude-code', 'opencode'] as const;
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
-const branch = z.string().min(1).max(255).regex(/^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/).refine(v => !v.includes('..') && !v.includes('//') && !v.includes('@{') && !v.endsWith('/') && !v.endsWith('.') && !v.split('/').some(s => s.startsWith('.') || s.endsWith('.lock')));
+// Validate literal Git branch names without expanding checkout shorthand.
+const branch = z.string().min(1).max(255).refine(value =>
+  value !== 'HEAD' && !value.startsWith('-') &&
+  !value.includes('..') && !value.includes('@{') && !value.endsWith('.') &&
+  ![...value].some(char => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127 || '~^:?*[\\'.includes(char)) &&
+  value.split('/').every(part => part && !part.startsWith('.') && !part.endsWith('.lock')),
+);
 const inputSchema = z.object({ workItemId: id, repoFullName: z.string().regex(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/).max(200), baseBranch: branch, title: z.string().min(1).max(300), objective: z.string().max(8000), description: z.string().max(12000), acceptanceCriteria: z.array(z.string().max(1000)).max(30) }).strict();
 const jobSchema = inputSchema.extend({
   id, state: z.enum(states), provider: z.literal('upstash'), agentKind: z.enum(agents), workspaceId: id.optional(), turnId: id.optional(), allocationStartedAt: z.string().datetime().optional(), turnIntent: z.boolean().optional(), turnAttempts: z.number().int().min(0).optional(), cleanupAttempts: z.number().int().min(0).optional(), cleanup: z.enum(['completed', 'failed', 'cancelled']).optional(), message: z.string(), createdAt: z.string().datetime(), updatedAt: z.string().datetime(),
@@ -186,7 +192,7 @@ export function createAgentCloudDispatcher(env: NodeJS.ProcessEnv = process.env,
       const queued=state.jobs.find(j=>j.state==='queued');if(!queued||!running) return;
       if(!allowed.has(queued.repoFullName.toLowerCase())){update(queued,{state:'failed',message:'Repository no longer authorized.'});return;}
       if (options.verifyBaseBranch && !await options.verifyBaseBranch(queued.repoFullName, queued.baseBranch)) {
-        availability='unavailable';statusMessage='Repository default branch could not be verified or changed; cancel and refresh the task.';return;
+        availability='unavailable';statusMessage='Repository default branch could not be verified or has changed. To resubmit, cancel the queued run, refresh repository metadata, and create a new Ready item.';return;
       }
       // A cancel request or shutdown can arrive while branch metadata is being read.
       if (!running || state.jobs.find(j=>j.id===queued.id)?.state !== 'queued') return;

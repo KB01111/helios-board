@@ -143,9 +143,10 @@ export class ReadOnlyGitHubAdapter {
     data: unknown;
     headers: Headers;
   }> {
+    const signal = AbortSignal.timeout(15_000);
     const res = await this.fetchImpl(`${this.baseUrl}${pathname}`, {
       method: 'GET',
-      signal: AbortSignal.timeout(15_000),
+      signal,
       redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
@@ -159,6 +160,7 @@ export class ReadOnlyGitHubAdapter {
     try {
       data = await res.json();
     } catch {
+      signal.throwIfAborted();
       data = null;
     }
 
@@ -539,7 +541,10 @@ export async function writeNodeAdapterResponse(
     req.method ?? 'GET',
     req.url ?? '/',
     req.headers.authorization,
-  );
+  ).catch((): AdapterResponse => ({
+    status: 502,
+    body: { error: 'github_api_error', message: 'GitHub API request could not be completed.' },
+  }));
   res.writeHead(result.status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',

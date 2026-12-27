@@ -39,6 +39,13 @@ describe('Agent Cloud dispatcher', () => {
     expect((await request('/jobs')).json.jobs).toHaveLength(1);
     expect(JSON.stringify(await request('/jobs'))).not.toContain('cloud-secret');
   });
+  it.each(['-unsafe', 'HEAD', 'release/.hidden', 'release.lock/hotfix', 'release..stable', 'release//stable', 'release@{1}', 'release:stable', 'release\\stable', 'release\nstable'])('rejects invalid literal branch %j', async (baseBranch) => {
+    const { request } = await fixture();
+    expect(await request('/jobs', 'POST', { ...input, baseBranch })).toEqual({
+      status: 400,
+      json: { error: 'invalid_job' },
+    });
+  });
   it('does not allocate when the requested branch is no longer the verified repository default', async () => {
     const { dispatcher, request } = await fixture({}, async () => false);
     const actualFetch = globalThis.fetch;
@@ -50,11 +57,14 @@ describe('Agent Cloud dispatcher', () => {
       if (init?.method === 'POST') allocate();
       return new Response(JSON.stringify({workspaces:[]}));
     });
-    await request('/jobs','POST',input);
+    const { json: { job } } = await request('/jobs','POST',input);
     dispatcher.start();
     await vi.waitFor(async () => expect((await request('/status')).json.message).toMatch(/default branch/i));
     expect(allocate).not.toHaveBeenCalled();
     expect((await request('/jobs')).json.jobs[0].state).toBe('queued');
+    expect((await request(`/jobs/${job.id}/cancel`, 'POST')).status).toBe(200);
+    expect((await request('/jobs', 'POST', input)).json.job).toMatchObject({ id: job.id, state: 'cancelled' });
+    expect((await request('/jobs', 'POST', { ...input, workItemId: 'item-2' })).json.job).toMatchObject({ workItemId: 'item-2', state: 'queued' });
   });
   it('fails closed without explicit free-only confirmation', async () => {
     const { request } = await fixture({ HELIOS_AGENT_CLOUD_FREE_ONLY: 'false' });
@@ -70,6 +80,7 @@ describe('Agent Cloud lifecycle with synthetic upstream', () => {
     const calls: string[] = [];
     let ws: { id: string; provider: string; agentKind: string; labels: Record<string,string>; state: string } | undefined;
     let turn: { id: string; workspaceId: string; status: string; idempotencyKey: string } | undefined;
+    const allocatedBranches: string[] = [];
     let completeFirst = false;
     let allocations = 0;
     vi.spyOn(globalThis,'fetch').mockImplementation(async (resource, init) => {
@@ -85,6 +96,7 @@ describe('Agent Cloud lifecycle with synthetic upstream', () => {
         allocations++;
         expect(ws?.state==='paused'||ws===undefined).toBe(true);
         const b=JSON.parse(String(init?.body));expect(b.provider).toBe('upstash');expect(b.providerConfig.envVarNames).toEqual(['OPENAI_API_KEY','GITHUB_TOKEN']);expect(b.providerConfig.timeoutMs).toBe(300000);
+        allocatedBranches.push(b.providerConfig.gitBranch);
         ws={id:'ws'+allocations,provider:b.provider,agentKind:b.agentKind,labels:b.labels,state:'running'};turn=undefined;return json({workspace:ws},201);
       }
       if(path===`/v1/workspaces/${ws?.id}`&&method==='GET')return json({workspace:ws});
@@ -95,15 +107,15 @@ describe('Agent Cloud lifecycle with synthetic upstream', () => {
       if(path===`/v1/workspaces/${ws?.id}/pause`&&method==='POST'){ws!.state='paused';return json({workspace:ws});}
       throw new Error('Unexpected request '+method+' '+path);
     });
-    await request('/jobs','POST',input);
-    await request('/jobs','POST',{...input,workItemId:'item-2'});
+    expect((await request('/jobs','POST',{...input,baseBranch:'release+stable'})).status).toBe(202);
+    expect((await request('/jobs','POST',{...input,workItemId:'item-2',baseBranch:'réparation'})).status).toBe(202);
     dispatcher.start();
     await vi.waitFor(async()=>expect((await request('/jobs')).json.jobs[0].state).toBe('running'));
     expect(allocations).toBe(1);
     expect((await request('/jobs')).json.jobs[1].state).toBe('queued');
     completeFirst=true;
     await vi.waitFor(async()=>expect((await request('/jobs')).json.jobs[0].state).toBe('completed'));
-    await vi.waitFor(()=>expect(allocations).toBe(2));
+    await vi.waitFor(()=>expect(allocatedBranches).toEqual(['release+stable', 'réparation']));
     expect(calls).toContain('POST /v1/workspaces/ws1/pause');
     expect((await request('/jobs')).json.jobs[0].message).toContain('Independent PR verification required');
   });
