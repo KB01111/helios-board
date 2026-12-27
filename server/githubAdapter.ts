@@ -143,8 +143,11 @@ export class ReadOnlyGitHubAdapter {
     data: unknown;
     headers: Headers;
   }> {
+    const signal = AbortSignal.timeout(15_000);
     const res = await this.fetchImpl(`${this.baseUrl}${pathname}`, {
       method: 'GET',
+      signal,
+      redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${this.githubToken}`,
@@ -157,10 +160,24 @@ export class ReadOnlyGitHubAdapter {
     try {
       data = await res.json();
     } catch {
+      signal.throwIfAborted();
       data = null;
     }
 
     return { ok: res.ok, status: res.status, data, headers: res.headers };
+  }
+
+  public async getVerifiedDefaultBranch(repoFullName: string): Promise<string | null> {
+    if (!this.isConfigured() || this.assertRepoAuthorized(repoFullName)) return null;
+    try {
+      const metadata = await this.githubGet(`/repos/${repoFullName}`);
+      const data = metadata.data as { full_name?: unknown; default_branch?: unknown } | null;
+      if (metadata.ok && typeof data?.full_name === 'string' && data.full_name.toLowerCase() === repoFullName.toLowerCase() &&
+          typeof data.default_branch === 'string' && data.default_branch.length > 0 && data.default_branch.length <= 255) {
+        return data.default_branch;
+      }
+    } catch { /* leave unknown instead of guessing */ }
+    return null;
   }
 
   public async handleRequest(
@@ -247,17 +264,18 @@ export class ReadOnlyGitHubAdapter {
     if (!auth.ok) return auth.response;
 
     if (path === '/api/github/repos') {
-      const repos = Array.from(this.allowedRepos).map((fullName) => {
+      const repos = await Promise.all(Array.from(this.allowedRepos).map(async (fullName) => {
         const [, name = fullName] = fullName.split('/');
+        const defaultBaseBranch = await this.getVerifiedDefaultBranch(fullName) ?? '';
         return {
           id: `gh_${fullName.replace(/[^a-z0-9]/gi, '_')}`,
           name,
           repoFullName: fullName,
           description: `Authorized read-only GitHub repository (${fullName})`,
-          defaultBaseBranch: 'main',
+          defaultBaseBranch,
           isDemo: false,
         };
-      });
+      }));
       return {
         status: 200,
         body: { repositories: repos },
@@ -523,7 +541,10 @@ export async function writeNodeAdapterResponse(
     req.method ?? 'GET',
     req.url ?? '/',
     req.headers.authorization,
-  );
+  ).catch((): AdapterResponse => ({
+    status: 502,
+    body: { error: 'github_api_error', message: 'GitHub API request could not be completed.' },
+  }));
   res.writeHead(result.status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',

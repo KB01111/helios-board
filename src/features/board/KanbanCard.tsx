@@ -34,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { cloudJobLabel } from '@/integrations/agent-cloud/client';
 
 interface KanbanCardProps {
   item: EvaluatedWorkItem;
@@ -253,6 +254,12 @@ export const KanbanCard = memo(function KanbanCard({
           {evaluation.nextDecision}
         </span>
       </button>
+
+      {item.cloudJob && (
+        <p className="mt-2 break-words text-[11px] font-medium text-[var(--helios-text-muted)]" title={cloudJobLabel(item.cloudJob.state)}>
+          {item.cloudJob.agentKind} · Upstash Box · {cloudJobLabel(item.cloudJob.state)}
+        </p>
+      )}
 
       {/* Row 4: Distilled Signal Row — rendered ONLY when PR or verification signal exists (no divider line, no "Local plan" filler) */}
       {hasFooterSignal && (

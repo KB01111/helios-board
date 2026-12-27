@@ -65,6 +65,7 @@ export function useGitHubIntegration() {
     await githubClientAdapter.logout();
     clearLiveGitHubMemory();
     queryClient.removeQueries({ queryKey: ['github'] });
+    queryClient.removeQueries({ queryKey: ['agent-cloud'] });
     await queryClient.invalidateQueries({ queryKey: GITHUB_QUERY_KEYS.status });
     toast.success('Disconnected GitHub session and cleared sensitive cached data.');
   }, [clearLiveGitHubMemory, queryClient]);

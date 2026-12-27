@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createAgentCloudDispatcher } from './agentCloud';
 import {
   ReadOnlyGitHubAdapter,
   parseAllowedRepos,
@@ -14,6 +15,10 @@ const adapter = new ReadOnlyGitHubAdapter({
   githubToken: process.env.GITHUB_TOKEN,
   allowedRepos: parseAllowedRepos(process.env.HELIOS_ALLOWED_REPOS),
   apiAuthToken: process.env.HELIOS_API_AUTH_TOKEN,
+});
+
+const agentCloud = createAgentCloudDispatcher(process.env, {
+  verifyBaseBranch: async (repo, branch) => (await adapter.getVerifiedDefaultBranch(repo)) === branch,
 });
 
 const MIME_TYPES: Record<string, string> = {
@@ -48,6 +53,10 @@ function serveStatic(reqUrl: string, res: http.ServerResponse): void {
 
 const server = http.createServer(async (req, res) => {
   const reqUrl = req.url ?? '/';
+  if (reqUrl.startsWith('/api/agent-cloud/')) {
+    await agentCloud.handle(req, res);
+    return;
+  }
   if (reqUrl.startsWith('/api/')) {
     await writeNodeAdapterResponse(req, res, adapter);
     return;
@@ -55,7 +64,20 @@ const server = http.createServer(async (req, res) => {
   serveStatic(reqUrl, res);
 });
 
+server.on('close', () => agentCloud.stop());
+server.on('error', (err) => {
+  agentCloud.stop();
+  console.error('[Helios Board] Server failed:', err.message);
+  process.exitCode = 1;
+});
+const shutdown = () => {
+  agentCloud.stop();
+  server.close();
+};
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
 server.listen(PORT, '127.0.0.1', () => {
+  agentCloud.start();
   console.log(
     `[Helios Board] Server listening on http://127.0.0.1:${PORT} (GitHub configured: ${adapter.isConfigured()})`,
   );
