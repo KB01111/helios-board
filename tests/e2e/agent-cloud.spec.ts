@@ -5,6 +5,7 @@ test('explicit live queue, actual status and no demo dispatch or browser credent
   const jobs: Array<Record<string, unknown>> = [];
   let cloudCalls = 0;
   let allocations = 0;
+  let jobsUnavailable = true;
   await page.route('**/api/github/**', async route => {
     const path = new URL(route.request().url()).pathname;
     const data = path.endsWith('/status') ? {configured:true, authenticated: true, readOnly:true, allowedRepos:[repo.repoFullName],rateLimitRemaining:100,lastSyncedAt:new Date().toISOString(),rateLimitResetAt:null,errorMessage:null} : path.endsWith('/repos') ? {repositories:[repo]} : path.endsWith('/pulls') ? {items:[], page:1,hasNextPage:false,observedAt:new Date().toISOString(),rateLimitRemaining:100} : {ok:true};
@@ -25,6 +26,7 @@ test('explicit live queue, actual status and no demo dispatch or browser credent
       return route.fulfill({ status:202,json:{job} });
     }
     if(path.endsWith('/cancel')) { jobs[0]!.state='cancelled'; return route.fulfill({json:{job:jobs[0]}}); }
+    if (jobsUnavailable) return route.fulfill({status:503,json:{error:"queue_storage_blocked"}});
     return route.fulfill({json:{jobs}});
   });
   await page.goto('/settings');
@@ -34,6 +36,12 @@ test('explicit live queue, actual status and no demo dispatch or browser credent
   await page.getByLabel('Local adapter session token (in-memory only)').fill('fixture-board-session');
   await page.getByRole('button',{name:'Authenticate',exact:true}).click();
   await expect(page.getByText('One slot occupied; jobs wait.')).toBeVisible();
+  await expect(page.getByRole('region',{name:'Agent Cloud integration'}).getByText('Busy',{exact:true})).toBeVisible();
+  await expect(page.getByText('Agent Cloud jobs unavailable. Refresh before queueing.')).toBeVisible();
+  await expect(page.getByText('No coding jobs queued.')).toHaveCount(0);
+  jobsUnavailable = false;
+  await page.getByRole('button',{name:'Refresh queue'}).click();
+  await expect(page.getByText('No coding jobs queued.')).toBeVisible();
   await page.getByRole('link',{name:'Board',exact:true}).click();
   await page.getByRole('button',{name:'New Idea',exact:true}).click();
   await page.getByLabel(/What do you want to build or resolve/).fill('Implement queue fixture');
@@ -43,10 +51,42 @@ test('explicit live queue, actual status and no demo dispatch or browser credent
   await page.getByRole('button',{name:'Implement queue fixture',exact:true}).click();
   const panel = page.getByRole('region',{name:'Agent Cloud execution'});
   await expect(panel.getByRole('button',{name:'Queue coding run'})).toBeEnabled();
+  jobsUnavailable = true;
+  await panel.getByRole('button',{name:'Refresh',exact:true}).click();
+  await expect(panel.getByText('Agent Cloud jobs unavailable. Refresh before queueing.')).toBeVisible();
+  await expect(panel.getByRole('button',{name:'Queue coding run'})).toBeDisabled();
+  jobsUnavailable = false;
+  await panel.getByRole('button',{name:'Refresh',exact:true}).click();
+  const queue = panel.getByRole('button',{name:'Queue coding run'});
+  await expect(queue).toBeEnabled();
   expect(allocations).toBe(0);
-  await panel.getByRole('button',{name:'Queue coding run'}).click();
+  await queue.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('button',{name:'Confirm queue'})).toBeFocused();
+  await expect(panel.getByText('master',{exact:true})).toBeVisible();
+  await expect(panel.getByText('Implement queue fixture',{exact:true})).toBeVisible();
   expect(allocations).toBe(0);
-  await panel.getByRole('button',{name:'Confirm queue'}).click();
+  // Losing jobs availability during confirmation must not dispatch or drop the focus target.
+  jobsUnavailable = true;
+  await panel.getByRole('button',{name:'Refresh',exact:true}).click();
+  const confirmButton = panel.getByRole('button',{name:'Confirm queue'});
+  await confirmButton.focus();
+  await expect(confirmButton).toBeDisabled();
+  await expect(confirmButton).toBeFocused();
+  await page.keyboard.press('Enter');
+  expect(allocations).toBe(0);
+  jobsUnavailable = false;
+  await panel.getByRole('button',{name:'Refresh',exact:true}).click();
+  await expect(confirmButton).toBeEnabled();
+  await confirmButton.focus();
+  await page.keyboard.press('Tab');
+  await expect(panel.getByRole('button',{name:'Back'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(queue).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('button',{name:'Confirm queue'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('heading',{name:'Agent Cloud execution'})).toBeFocused();
   await expect(panel.getByText('Queued · waiting for capacity')).toBeVisible();
   expect(allocations).toBe(1);
   await panel.getByRole('button',{name:'Cancel queued run'}).click();
@@ -54,6 +94,8 @@ test('explicit live queue, actual status and no demo dispatch or browser credent
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('fixture-board-session');
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('fixture-job');
   await page.keyboard.press('Escape');
+  await expect(page.getByText('Cancelled',{exact:true})).toHaveCount(1);
+  await expect(page.getByText('codex · Upstash Box',{exact:true})).toBeVisible();
   await page.getByRole('link',{name:'Settings',exact:true}).click();
   await page.getByRole('button',{name:/Disconnect & clear cache/}).click();
   await expect(page.getByText('Authenticate the Board session above.')).toBeVisible();
