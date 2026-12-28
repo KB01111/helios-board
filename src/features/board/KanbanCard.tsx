@@ -256,8 +256,8 @@ export const KanbanCard = memo(function KanbanCard({
       </button>
 
       {item.cloudJob && (
-        <p className="mt-2 break-words text-[11px] font-medium text-[var(--helios-text-muted)]" title={cloudJobLabel(item.cloudJob.state)}>
-          {item.cloudJob.agentKind} · Upstash Box · {cloudJobLabel(item.cloudJob.state)}
+        <p className="mt-2 break-words text-[11px] font-medium text-[var(--helios-text-muted)]">
+          {item.cloudJob.agentKind} · Upstash Box{evaluation.nextDecision !== cloudJobLabel(item.cloudJob.state) && ` · ${cloudJobLabel(item.cloudJob.state)}`}
         </p>
       )}
 
